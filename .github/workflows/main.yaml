@@ -29,26 +29,26 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '24'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci --engine-strict=false || npm install --legacy-peer-deps
+        run: timeout 120 npm ci --engine-strict=false || timeout 120 npm install --legacy-peer-deps
 
       - name: Build project
-        run: npm run build
+        run: timeout 180 npm run build
 
       - name: Run ESLint
         id: lint
-        run: npm run lint -- --format json > lint-report.json 2>&1 || true
+        run: timeout 120 npm run lint -- --format json > lint-report.json 2>&1 || true
 
       - name: Auto-format with Prettier
         id: format
-        run: npx prettier --write . --check || true
+        run: timeout 60 npx prettier --write . --check || true
 
       - name: Run tests
         id: test
-        run: npm test -- --coverage 2>&1 || true
+        run: timeout 180 npm test -- --coverage 2>&1 || true
 
       - name: Commit auto-fixes
         if: github.event_name == 'pull_request'
