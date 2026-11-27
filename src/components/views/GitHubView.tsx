@@ -61,7 +61,10 @@ export const GitHubView: React.FC<GitHubViewProps> = ({
   githubFiles,
 }) => {
   return (
-    <Panel padded={true} className="p-4 sm:p-8 max-w-2xl mx-auto pb-24">
+    <Panel
+      padded={true}
+      className="p-4 sm:p-8 max-w-2xl mx-auto min-h-[100dvh] overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-24"
+    >
       <div className="flex justify-between items-center flex-wrap gap-4 border-b border-[var(--ds-color-border)] pb-6">
         <div>
           <h1 className="text-3xl font-black text-[#F8FAFC]">

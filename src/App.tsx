@@ -7,14 +7,12 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { classifyTask, smartRoute } from "./lib/smartRouter";
 import { detectLanguage } from "./lib/detectLanguage";
-import { RepoOpsPanel } from "./components/RepoOpsPanel";
 import { useApiGateway } from "./hooks/useApiGateway";
 import { Sparkles, Zap, Bot, GitBranch, Users } from "lucide-react";
 import "highlight.js/styles/atom-one-dark.css";
 import { Analytics } from "@vercel/analytics/react";
 
 import { ResponsiveContainer } from "./components/ResponsiveContainer";
-import { AdminCenter } from "./components/AdminCenter";
 import { TerminalPanel } from "./components/TerminalPanel";
 import { PRReviewDashboard } from "./components/PRReviewDashboard";
 
@@ -32,6 +30,11 @@ import { AboutView } from "./components/views/AboutView";
 import { GitHubView } from "./components/views/GitHubView";
 import { MeetingView } from "./components/views/MeetingView";
 import { DiagnosticsColumn } from "./components/views/DiagnosticsColumn";
+import { SentinelView } from "./components/views/SentinelView";
+import { PRReviewView } from "./components/views/PRReviewView";
+import { HistoryView } from "./components/views/HistoryView";
+import { RepoOpsView } from "./components/views/RepoOpsView";
+import { AdminView } from "./components/views/AdminView";
 import {
   DiffModal,
   ReportDrawer,
@@ -1421,8 +1424,25 @@ const App: React.FC = () => {
           onBack={() => setActiveTab("editor")}
         />
       );
+    if (activeTab === "sentinel")
+      return (
+        <SentinelView
+          sentinelLevel={sentinelLevel}
+          sentinelLabel={sentinelLabel}
+          sentinelIssues={sentinelIssues}
+        />
+      );
+    if (activeTab === "pr-review")
+      return (
+        <PRReviewView
+          _sentinelLevel={sentinelLevel}
+          _sentinelLabel={sentinelLabel}
+        />
+      );
+    if (activeTab === "history")
+      return <HistoryView />;
     if (activeTab === "repo-ops")
-      return <RepoOpsPanel addLog={(m, l) => addLog(m, l || "info")} />;
+      return <RepoOpsView addLog={addLog} />;
     if (activeTab === "github")
       return (
         <GitHubView
@@ -1446,7 +1466,7 @@ const App: React.FC = () => {
       );
     if (activeTab === "admin")
       return (
-        <AdminCenter
+        <AdminView
           tokensUsed={tokensUsed}
           activeAgents={activeAgents}
           emergencyHalt={() => {
@@ -1459,13 +1479,13 @@ const App: React.FC = () => {
           isSystemHalted={isSystemHalted}
           auditLogs={auditLogs}
           onRefreshLogs={fetchAuditLogs}
-          onMaintenanceToggle={setIsMaintenanceActive}
+          _onMaintenanceToggle={setIsMaintenanceActive}
           isMaintenanceActive={isMaintenanceActive}
           checkpoints={checkpoints}
           onRestoreCheckpoint={onRestoreCheckpoint}
           enableSentinel={enableSentinel}
           onToggleSentinel={() => setEnableSentinel(!enableSentinel)}
-          username={username}
+          _username={username}
         />
       );
     if (activeTab === "swarm")
@@ -1665,7 +1685,7 @@ const App: React.FC = () => {
       )}
       <ResponsiveContainer
         content={renderContent()}
-        terminal={
+        _terminal={
           <TerminalPanel
             logs={terminalLogs}
             setLogs={setTerminalLogs}
@@ -1674,7 +1694,7 @@ const App: React.FC = () => {
             applyFixes={applyAllFixes}
           />
         }
-        diagnostics={
+        _diagnostics={
           <DiagnosticsColumn
             sentinelIssues={sentinelIssues}
             consensusScore={consensusScore}
@@ -1687,6 +1707,7 @@ const App: React.FC = () => {
         setCurrentView={setActiveTab as (v: string) => void}
         sentinelLevel={sentinelLevel}
         sentinelLabel={sentinelLabel}
+        selectedModel={selectedModel}
       />
       <DiffModal
         showDiff={showDiff}

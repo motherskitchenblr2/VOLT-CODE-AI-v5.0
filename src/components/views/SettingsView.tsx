@@ -217,7 +217,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   );
 
   return (
-    <Panel padded={true} className="p-4 sm:p-8 max-w-2xl mx-auto pb-24">
+    <Panel
+      padded={true}
+      className="p-4 sm:p-8 max-w-2xl mx-auto min-h-[100dvh] overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-24"
+    >
       <h1 className="text-2xl sm:text-3xl font-bold mb-8 text-[#F8FAFC]">
         SETTINGS
       </h1>
@@ -275,7 +278,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               const model = FREE_MODELS.find((m) => m.id === e.target.value)!;
               setSelectedModel(model);
             }}
-            className="w-full bg-[#1B2336] border border-[var(--ds-color-border)] rounded-[var(--ds-radius-lg)] px-4 py-2.5 text-sm font-mono text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] cursor-pointer"
+            className="w-full min-h-[44px] leading-normal bg-[#1B2336] border border-[var(--ds-color-border)] rounded-[var(--ds-radius-lg)] px-4 py-2.5 text-sm font-mono text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] cursor-pointer"
           >
             {Array.from(new Set(FREE_MODELS.map((m) => m.provider))).map(
               (provider) => (
@@ -582,7 +585,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <select
             value={agentMode}
             onChange={(e) => setAgentMode(e.target.value as string)}
-            className="w-full bg-[#1B2336] border border-[var(--ds-color-border)] rounded-[var(--ds-radius-lg)] px-4 py-2.5 text-sm font-mono text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] cursor-pointer"
+            className="w-full min-h-[44px] leading-normal bg-[#1B2336] border border-[var(--ds-color-border)] rounded-[var(--ds-radius-lg)] px-4 py-2.5 text-sm font-mono text-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFFFFF] cursor-pointer"
           >
             {[
               "manual",

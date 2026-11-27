@@ -754,7 +754,7 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
                         );
                       }
                     }}
-                    className="h-10 w-full max-w-[180px] text-sm font-mono bg-transparent border border-[var(--color-border)] rounded-full px-3 py-1 text-[var(--color-foreground)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
+                    className="min-h-[44px] h-11 w-full max-w-[180px] text-sm font-mono bg-transparent border border-[var(--color-border)] rounded-full px-3 py-1 text-[var(--color-foreground)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
                   >
                     {modelGroups.map(([provider, models]) => (
                       <optgroup

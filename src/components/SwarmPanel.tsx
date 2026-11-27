@@ -35,9 +35,10 @@ export const SwarmPanel: React.FC<SwarmPanelProps> = ({
     score: agentBreakdown[r.key] ?? agentBreakdown[`${r.label} Agent`] ?? null,
   }));
 
-  // Hub center + ring positions
+  // Hub center + ring positions — increased hub radius for mobile text fit
   const CX = 250;
   const CY = 160;
+  const HUB_R = 44; // increased from 34 to fit "ORCHESTRATOR" text
   const pos = (i: number, n: number) => {
     const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
     return { x: CX + 150 * Math.cos(angle), y: CY + 100 * Math.sin(angle) };
@@ -111,28 +112,29 @@ export const SwarmPanel: React.FC<SwarmPanelProps> = ({
             );
           })}
 
-          {/* hub */}
+          {/* hub — larger circle to fit ORCHESTRATOR text without overflow */}
           <circle
             cx={CX}
             cy={CY}
-            r="34"
+            r={HUB_R}
             fill="var(--node-fill)"
             stroke="#FF5F00"
             strokeWidth="2"
           />
           <text
             x={CX}
-            y={CY - 2}
+            y={CY - 4}
             textAnchor="middle"
             fill="#FF5F00"
             fontSize="10"
             fontWeight="bold"
+            letterSpacing="0.5px"
           >
             ORCHESTRATOR
           </text>
           <text
             x={CX}
-            y={CY + 12}
+            y={CY + 14}
             textAnchor="middle"
             fill="var(--node-text)"
             fontSize="12"

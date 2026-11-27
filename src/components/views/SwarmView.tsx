@@ -28,7 +28,7 @@ export const SwarmView: React.FC<SwarmViewProps> = ({
   return (
     <Panel
       padded={true}
-      className="p-4 sm:p-6 min-h-[100dvh] overflow-y-auto pb-28 sm:pb-16"
+      className="p-4 sm:p-6 min-h-[100dvh] overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-16"
     >
       <h1 className="text-lg sm:text-xl font-bold mb-6 text-[#F8FAFC]">
         Agent Swarm
