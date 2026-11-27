@@ -277,6 +277,11 @@ export const ResponsiveContainer: React.FC<ResponsiveContainerProps> = ({
             </div>
           </nav>
         )}
+
+        {/* ── Keyboard spacer for mobile editor FABs ── */}
+        {keyboardOpen && isMobile && (
+          <div className="xl:hidden shrink-0" style={{ height: "calc(90px + env(safe-area-inset-bottom))" }} aria-hidden="true" />
+        )}
       </div>
 
       {/* NAV DRAWER — mobile full-screen overlay */}
