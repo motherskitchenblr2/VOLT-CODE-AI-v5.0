@@ -188,7 +188,7 @@ export interface ContextPacket {
     conventions: ConventionGraph;
   };
 
-  // Current task
+  // Current task being processed
   currentTask?: Task;
 }
 
@@ -386,7 +386,7 @@ export abstract class BaseAgent extends EventEmitter {
     return tool.execute(args);
   }
 
-  async think(task: Task, context: ContextPacket): Promise<void> {
+  async think(task: Task, context: ContextPacket): Promise<TaskResult> {
     this.thinking = true;
     this.state.status = "thinking";
     this.emit("thinking", { taskId: task.id });
@@ -396,10 +396,12 @@ export abstract class BaseAgent extends EventEmitter {
       this.state.metrics.tasksCompleted++;
       this.updateSuccessRate(true);
       this.emit("taskComplete", { task, result });
+      return result;
     } catch (error) {
       this.updateSuccessRate(false);
+      const errorResult: TaskResult = { success: false, error: String(error) };
       this.emit("taskError", { task, error });
-      throw error;
+      return errorResult;
     } finally {
       this.thinking = false;
       this.state.status = "idle";

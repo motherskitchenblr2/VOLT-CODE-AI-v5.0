@@ -31,7 +31,7 @@ export interface ContextProvider {
   id: string;
   name: string;
   priority: number; // Higher = more critical
-  provides(): Promise<Partial<ContextPacket>>;
+  updateContext(context: ContextPacket): void;
   subscribe?(callback: (update: Partial<ContextPacket>) => void): () => void;
 }
 
@@ -121,13 +121,22 @@ export class UniversalContextManager extends EventEmitter {
   }
 
   private deepMerge(target: ContextPacket, source: Partial<ContextPacket>): ContextPacket {
-    const result = { ...target };
+    const result: ContextPacket = { ...target };
     for (const key of Object.keys(source) as Array<keyof ContextPacket>) {
-      if (source[key] !== undefined) {
-        if (typeof source[key] === 'object' && source[key] !== null && !Array.isArray(source[key])) {
-          result[key] = this.deepMerge(target[key] as any, source[key] as any);
+      const sourceValue = source[key];
+      if (sourceValue !== undefined) {
+        const targetValue = target[key];
+        if (typeof sourceValue === 'object' && sourceValue !== null && !Array.isArray(sourceValue)) {
+          if (targetValue && typeof targetValue === 'object' && !Array.isArray(targetValue)) {
+            (result as any)[key] = this.deepMerge(
+              targetValue as unknown as ContextPacket,
+              sourceValue as unknown as Partial<ContextPacket>
+            );
+          } else {
+            (result as any)[key] = sourceValue;
+          }
         } else {
-          result[key] = source[key] as any;
+          (result as any)[key] = sourceValue;
         }
       }
     }
@@ -301,7 +310,7 @@ export class UniversalContextManager extends EventEmitter {
 
   // Task updates
   updateCurrentTask(task: Task | undefined): void {
-    this.currentContext = this.deepMerge(this.currentContext, { currentTask: task });
+    this.currentContext = this.deepMerge(this.currentContext, { currentTask: task } as Partial<ContextPacket>);
     this.throttledEmit();
   }
 
@@ -316,7 +325,7 @@ export class UniversalContextManager extends EventEmitter {
       cpp: "cpp", cc: "cpp", c: "c", h: "c", hpp: "cpp",
       rb: "ruby", php: "php", swift: "swift",
       scala: "scala", clj: "clojure",
-      rs: "rust", go: "go", dart: "dart",
+      dart: "dart",
       html: "html", css: "css", scss: "scss", sass: "sass",
       json: "json", yaml: "yaml", yml: "yaml",
       toml: "toml", ini: "ini", cfg: "ini",
@@ -335,8 +344,9 @@ export class UniversalContextManager extends EventEmitter {
     }, 5000); // Every 5 seconds
   }
 
-  private async rebuildFromProviders(): Promise<void> {
-    let merged: Partial<ContextPacket> = {};
+  private rebuildFromProviders(): void {
+    // Start with current context as base
+    const newContext = { ...this.currentContext };
     
     // Sort providers by priority (highest first)
     const sortedProviders = Array.from(this.providers.values())
@@ -344,17 +354,14 @@ export class UniversalContextManager extends EventEmitter {
 
     for (const provider of sortedProviders) {
       try {
-        const update = await provider.provides();
-        merged = this.deepMerge(merged, update);
+        provider.updateContext(newContext);
       } catch (error) {
         console.error(`[UniversalContext] Provider ${provider.name} failed:`, error);
       }
     }
 
-    if (Object.keys(merged).length > 0) {
-      this.currentContext = this.deepMerge(this.currentContext, merged);
-      this.emitContext();
-    }
+    this.currentContext = newContext;
+    this.emitContext();
   }
 }
 
@@ -385,12 +392,12 @@ class HumanContextProvider implements ContextProvider {
   subscribe(callback: (update: Partial<ContextPacket>) => void): () => void {
     // Poll for changes (in real impl, would use events)
     const interval = setInterval(() => {
-      callback(this.provides());
+      callback(this.getUpdate());
     }, 100); // 10Hz
     return () => clearInterval(interval);
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
+  getUpdate(): Partial<ContextPacket> {
     return {
       human: {
         cursor: this.cursor,
@@ -400,6 +407,17 @@ class HumanContextProvider implements ContextProvider {
         focus: this.focus,
         expertise: this.expertise,
       }
+    };
+  }
+
+  updateContext(context: ContextPacket): void {
+    context.human = {
+      cursor: this.cursor,
+      selection: this.selection,
+      viewport: this.viewport,
+      intent: this.intent,
+      focus: this.focus,
+      expertise: this.expertise,
     };
   }
 }
@@ -419,14 +437,9 @@ class WorkspaceContextProvider implements ContextProvider {
   }
   removeFile(path: string): void { delete this.files[path]; }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      workspace: {
-        files: this.files,
-        activeTab: this.activeTab,
-        // Other fields will be merged from other providers
-      }
-    };
+  updateContext(context: ContextPacket): void {
+    context.workspace.files = this.files;
+    context.workspace.activeTab = this.activeTab;
   }
 }
 
@@ -447,10 +460,8 @@ class GitContextProvider implements ContextProvider {
     this.gitState = { ...this.gitState, ...state };
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      workspace: { git: this.gitState }
-    };
+  updateContext(context: ContextPacket): void {
+    context.workspace.git = this.gitState;
   }
 }
 
@@ -476,10 +487,8 @@ class TerminalContextProvider implements ContextProvider {
     this.buffer.cursor = cursor;
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      workspace: { terminal: this.buffer }
-    };
+  updateContext(context: ContextPacket): void {
+    context.workspace.terminal = this.buffer;
   }
 }
 
@@ -506,10 +515,8 @@ class DiagnosticsContextProvider implements ContextProvider {
     }
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      workspace: { diagnostics: this.diagnostics }
-    };
+  updateContext(context: ContextPacket): void {
+    context.workspace.diagnostics = this.diagnostics;
   }
 }
 
@@ -524,10 +531,8 @@ class ArchitectureContextProvider implements ContextProvider {
     this.architecture = arch;
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      workspace: { architecture: this.architecture }
-    };
+  updateContext(context: ContextPacket): void {
+    context.workspace.architecture = this.architecture;
   }
 }
 
@@ -542,8 +547,8 @@ class AgentContextProvider implements ContextProvider {
     this.agents = agents;
   }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return { agents: this.agents };
+  updateContext(context: ContextPacket): void {
+    context.agents = this.agents;
   }
 }
 
@@ -560,13 +565,11 @@ class OrgKnowledgeProvider implements ContextProvider {
   setDecisions(decisions: DecisionLedger): void { this.decisions = decisions; }
   setConventions(conventions: ConventionGraph): void { this.conventions = conventions; }
 
-  async provides(): Promise<Partial<ContextPacket>> {
-    return {
-      org: {
-        patterns: this.patterns,
-        decisions: this.decisions,
-        conventions: this.conventions,
-      }
+  updateContext(context: ContextPacket): void {
+    context.org = {
+      patterns: this.patterns,
+      decisions: this.decisions,
+      conventions: this.conventions,
     };
   }
 }

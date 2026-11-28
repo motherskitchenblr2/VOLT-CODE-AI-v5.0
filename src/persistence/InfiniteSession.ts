@@ -5,7 +5,7 @@
  * No time bars. No time limits. No gaps.
  */
 
-import { EventEmitter } from "events";
+import { EventEmitter } from "node:events";
 
 // ============================================================================
 // TYPES
@@ -350,7 +350,7 @@ export class InfiniteSessionManager extends EventEmitter {
   private autoSaveInterval: NodeJS.Timeout | null = null;
   private crdtSyncInterval: NodeJS.Timeout | null = null;
   private recoveryAttempts: number = 0;
-  private isInitialized: boolean = false;
+  public isInitialized: boolean = false;
   private pendingWrites: Map<string, Promise<void>> = new Map();
 
   constructor(config: Partial<PersistenceConfig> = {}) {
@@ -936,16 +936,19 @@ export function useInfiniteSession(): [
   const managerRef = useRef(infiniteSessionManager);
 
   useEffect(() => {
-    const unsubscribe = infiniteSessionManager.on("updated", (newData: SessionData) => {
+    const handler = (newData: SessionData) => {
       setData(newData);
-    });
-    return unsubscribe;
+    };
+    infiniteSessionManager.on("updated", handler);
+    return () => {
+      infiniteSessionManager.off("updated", handler);
+    };
   }, []);
 
   // Initialize on mount
-  useEffect(() => {
+  useEffect((): void => {
     if (!infiniteSessionManager.isInitialized) {
-      infiniteSessionManager.initialize().catch(console.error);
+      void infiniteSessionManager.initialize().catch(console.error);
     }
   }, []);
 
