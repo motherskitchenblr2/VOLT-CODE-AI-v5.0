@@ -15,6 +15,10 @@ import { Analytics } from "@vercel/analytics/react";
 import { ResponsiveContainer } from "./components/ResponsiveContainer";
 import { TerminalPanel } from "./components/TerminalPanel";
 import { PRReviewDashboard } from "./components/PRReviewDashboard";
+import { CommandPalette } from "./components/CommandPalette";
+import { universalContextManager } from "./context/UniversalContext";
+import { infiniteSessionManager } from "./persistence/InfiniteSession";
+import { getAgentSwarm } from "./agents/AgentSwarm";
 
 import { riskLevel, levelLabel } from "./lib/sentinel/analyzers";
 import { ConsensusEngine, runOrchestration } from "./services/AgentWorkforce";
@@ -300,6 +304,50 @@ const App: React.FC = () => {
   const [, setCurrentModelName] = useState("");
   const [autoApplyFixes, setAutoApplyFixes] = useState(false);
   const [enableSentinel, setEnableSentinel] = useState(false);
+
+  // Command Palette
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [commandPaletteQuery, setCommandPaletteQuery] = useState("");
+
+  // Initialize subsystems
+  const agentSwarm = getAgentSwarm();
+  const universalContext = universalContextManager;
+  const infiniteSession = infiniteSessionManager;
+
+  // Initialize subsystems on mount
+  useEffect(() => {
+    agentSwarm.startAutoSave();
+    infiniteSession.initialize().catch(console.error);
+    universalContext.startAutoUpdate();
+    console.log("[App] All subsystems initialized");
+  }, []);
+
+  // Command Palette keyboard shortcuts
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setShowCommandPalette(!showCommandPalette);
+      }
+      if (e.key === "Escape") {
+        setShowCommandPalette(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    // Also listen for custom events from EditorView
+    const handleToggle = () => setShowCommandPalette(!showCommandPalette);
+    const handleClose = () => setShowCommandPalette(false);
+    
+    window.addEventListener("volt:command-palette:toggle", handleToggle);
+    window.addEventListener("volt:command-palette:close", handleClose);
+
+    return () => {
+      window.removeEventListener("keydown", handleGlobalKeyDown);
+      window.removeEventListener("volt:command-palette:toggle", handleToggle);
+      window.removeEventListener("volt:command-palette:close", handleClose);
+    };
+  }, []);
 
   const [aboutDocPage, setAboutDocPage] = useState<
     "whitepaper" | "changelog" | "comparison"
@@ -1747,6 +1795,11 @@ const App: React.FC = () => {
         loginPassword={loginPassword}
         setLoginPassword={setLoginPassword}
         handleLogin={handleLogin}
+      />
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        onCommand={(cmd) => cmd.action()}
       />
       <Analytics />
     </div>

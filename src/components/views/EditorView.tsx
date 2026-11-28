@@ -210,12 +210,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setShowAgentPanel(true);
+        // Toggle Command Palette
+        // This will be handled by parent App component via context
+        window.dispatchEvent(new CustomEvent("volt:command-palette:toggle"));
       }
       if (e.key === "Escape") {
         setShowConfigSheet(false);
         setShowAgentPanel(false);
         setShowTokenPanel(false);
+        // Also close Command Palette
+        window.dispatchEvent(new CustomEvent("volt:command-palette:close"));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
