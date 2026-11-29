@@ -338,7 +338,7 @@ const App: React.FC = () => {
     // Also listen for custom events from EditorView
     const handleToggle = () => setShowCommandPalette(!showCommandPalette);
     const handleClose = () => setShowCommandPalette(false);
-    
+
     window.addEventListener("volt:command-palette:toggle", handleToggle);
     window.addEventListener("volt:command-palette:close", handleClose);
 
@@ -1487,10 +1487,8 @@ const App: React.FC = () => {
           _sentinelLabel={sentinelLabel}
         />
       );
-    if (activeTab === "history")
-      return <HistoryView />;
-    if (activeTab === "repo-ops")
-      return <RepoOpsView addLog={addLog} />;
+    if (activeTab === "history") return <HistoryView />;
+    if (activeTab === "repo-ops") return <RepoOpsView addLog={addLog} />;
     if (activeTab === "github")
       return (
         <GitHubView
