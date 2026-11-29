@@ -618,7 +618,8 @@ const ConfigSelect: React.FC<{
       disabled={disabled}
       className="min-h-[44px] py-2.5 px-3 pr-10 leading-normal text-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-md)] text-[var(--color-foreground)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] appearance-none disabled:opacity-50 disabled:cursor-not-allowed"
       style={{
-        backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b8d98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
+        backgroundImage:
+          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b8d98' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
         backgroundRepeat: "no-repeat",
         backgroundPosition: "right 12px center",
       }}
@@ -638,9 +639,9 @@ const ConfigSelect: React.FC<{
   </div>
 );
 
-/* ──────────────────────────────────────────────────────────────
+/* ────────────────────────────────────────
    CONFIG BOTTOM SHEET
-   ────────────────────────────────────────────────────────────── */
+   ──────────────────────────────────── */
 
 interface ConfigSheetProps {
   isOpen: boolean;
@@ -835,12 +836,16 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
                       }}
                       className="w-4 h-4 rounded border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] cursor-pointer"
                     />
-                    <span className="text-sm font-semibold text-[var(--color-foreground)]">Auto-Detect</span>
+                    <span className="text-sm font-semibold text-[var(--color-foreground)]">
+                      Auto-Detect
+                    </span>
                   </label>
                   <ConfigSelect
                     label=""
                     value={language}
-                    options={languages.filter((l) => l.value !== "auto").map((l) => l.value)}
+                    options={languages
+                      .filter((l) => l.value !== "auto")
+                      .map((l) => l.value)}
                     optionLabels={languages.filter((l) => l.value !== "auto")}
                     onChange={(v) => {
                       setLanguage(v);
@@ -954,9 +959,9 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
   );
 };
 
-/* ──────────────────────────────────────────────────────────────
+/* ───────────────────────────────────────
    AGENT CHAT SLIDE-OVER PANEL
-   ────────────────────────────────────────────────────────────── */
+   ──────────────────────────────────────── */
 
 interface AgentPanelProps {
   isOpen: boolean;
@@ -1095,9 +1100,9 @@ const AgentPanel: React.FC<AgentPanelProps> = ({
   );
 };
 
-/* ──────────────────────────────────────────────────────────────
+/* ────────────────────────────────────────────
    TOKEN USAGE PANEL
-   ────────────────────────────────────────────────────────────── */
+   ──────────────────────────────────────── */
 
 interface TokenPanelProps {
   isOpen: boolean;

@@ -1,9 +1,9 @@
 /**
  * AGENT SWARM — The Persistent AI Substrate
- * 
+ *
  * This is the nervous system. 12+ specialized agents that never sleep,
  * share memory, learn continuously, and serve the build.
- * 
+ *
  * No time bars. No time limits. No gaps.
  */
 
@@ -13,26 +13,26 @@ import { EventEmitter } from "node:events";
 // CORE TYPES
 // ============================================================================
 
-export type AgentRole = 
-  | "architect"        // System design, architecture decisions
-  | "engineer"         // Code implementation, refactoring
-  | "security"         // Vulnerability scanning, hardening
-  | "qa"               // Testing, quality assurance
-  | "devops"           // CI/CD, deployment, infrastructure
-  | "data"             // Database, analytics, pipelines
-  | "docs"             // Documentation, comments, guides
-  | "mentor"           // Teaching, onboarding, explanation
-  | "reviewer"         // Code review, quality gates
-  | "optimizer"        // Performance, cost, bundle size
-  | "debugger"         // Root cause analysis, reproduction
-  | "planner";         // Task decomposition, scheduling
+export type AgentRole =
+  | "architect" // System design, architecture decisions
+  | "engineer" // Code implementation, refactoring
+  | "security" // Vulnerability scanning, hardening
+  | "qa" // Testing, quality assurance
+  | "devops" // CI/CD, deployment, infrastructure
+  | "data" // Database, analytics, pipelines
+  | "docs" // Documentation, comments, guides
+  | "mentor" // Teaching, onboarding, explanation
+  | "reviewer" // Code review, quality gates
+  | "optimizer" // Performance, cost, bundle size
+  | "debugger" // Root cause analysis, reproduction
+  | "planner"; // Task decomposition, scheduling
 
-export type AgentStatus = 
-  | "idle" 
-  | "thinking" 
-  | "acting" 
-  | "waiting" 
-  | "teaching" 
+export type AgentStatus =
+  | "idle"
+  | "thinking"
+  | "acting"
+  | "waiting"
+  | "teaching"
   | "learning"
   | "error";
 
@@ -54,7 +54,15 @@ export interface Tool {
   schema: Record<string, unknown>; // JSON Schema
   execute: (args: Record<string, unknown>) => Promise<ToolResult>;
   permissions: string[]; // Required permissions
-  category: "filesystem" | "git" | "terminal" | "network" | "database" | "analysis" | "ai" | "custom";
+  category:
+    | "filesystem"
+    | "git"
+    | "terminal"
+    | "network"
+    | "database"
+    | "analysis"
+    | "ai"
+    | "custom";
 }
 
 export interface ToolResult {
@@ -112,7 +120,15 @@ export interface AgentState {
 
 export interface Task {
   id: string;
-  type: "code" | "review" | "test" | "deploy" | "analyze" | "teach" | "plan" | "debug";
+  type:
+    | "code"
+    | "review"
+    | "test"
+    | "deploy"
+    | "analyze"
+    | "teach"
+    | "plan"
+    | "debug";
   title: string;
   description: string;
   context: ContextPacket;
@@ -164,7 +180,8 @@ export interface ContextPacket {
     selection: Range[];
     viewport: Viewport;
     intent: "explore" | "write" | "debug" | "review" | "design" | "deploy";
-    focus: "file" | "function" | "module" | "architecture" | "deployment" | "test";
+    focus:
+      "file" | "function" | "module" | "architecture" | "deployment" | "test";
     expertise: "novice" | "competent" | "expert" | "architect";
   };
 
@@ -193,22 +210,93 @@ export interface ContextPacket {
 }
 
 // Supporting types
-export interface Position { line: number; column: number; file: string; }
-export interface Range { start: Position; end: Position; }
-export interface Viewport { top: number; left: number; width: number; height: number; }
-export interface FileMap { [path: string]: { content: string; language: string; ast?: unknown; } }
-export interface GitState { branch: string; status: string; ahead: number; behind: number; remotes: string[]; }
-export interface TerminalBuffer { lines: string[]; cursor: Position; history: string[]; }
-export interface Diagnostic { file: string; line: number; severity: string; message: string; code?: string; }
-export interface ArchitectureGraph { nodes: ArchitectureNode[]; edges: ArchitectureEdge[]; }
-export interface ArchitectureNode { id: string; type: string; label: string; metadata: Record<string, unknown>; }
-export interface ArchitectureEdge { from: string; to: string; type: string; weight: number; }
-export interface PatternLibrary { [pattern: string]: Pattern; }
-export interface Pattern { id: string; name: string; description: string; code: string; tags: string[]; usage: number; }
-export interface DecisionLedger { [decisionId: string]: Decision; }
-export interface Decision { id: string; title: string; rationale: string; alternatives: string[]; outcome: "pending" | "accepted" | "rejected"; linkedCode: string[]; createdAt: number; createdBy: string; }
-export interface ConventionGraph { [convention: string]: Convention; }
-export interface Convention { id: string; rule: string; examples: string[]; exceptions: string[]; enforcement: "strict" | "warn" | "suggest"; }
+export interface Position {
+  line: number;
+  column: number;
+  file: string;
+}
+export interface Range {
+  start: Position;
+  end: Position;
+}
+export interface Viewport {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+}
+export interface FileMap {
+  [path: string]: { content: string; language: string; ast?: unknown };
+}
+export interface GitState {
+  branch: string;
+  status: string;
+  ahead: number;
+  behind: number;
+  remotes: string[];
+}
+export interface TerminalBuffer {
+  lines: string[];
+  cursor: Position;
+  history: string[];
+}
+export interface Diagnostic {
+  file: string;
+  line: number;
+  severity: string;
+  message: string;
+  code?: string;
+}
+export interface ArchitectureGraph {
+  nodes: ArchitectureNode[];
+  edges: ArchitectureEdge[];
+}
+export interface ArchitectureNode {
+  id: string;
+  type: string;
+  label: string;
+  metadata: Record<string, unknown>;
+}
+export interface ArchitectureEdge {
+  from: string;
+  to: string;
+  type: string;
+  weight: number;
+}
+export interface PatternLibrary {
+  [pattern: string]: Pattern;
+}
+export interface Pattern {
+  id: string;
+  name: string;
+  description: string;
+  code: string;
+  tags: string[];
+  usage: number;
+}
+export interface DecisionLedger {
+  [decisionId: string]: Decision;
+}
+export interface Decision {
+  id: string;
+  title: string;
+  rationale: string;
+  alternatives: string[];
+  outcome: "pending" | "accepted" | "rejected";
+  linkedCode: string[];
+  createdAt: number;
+  createdBy: string;
+}
+export interface ConventionGraph {
+  [convention: string]: Convention;
+}
+export interface Convention {
+  id: string;
+  rule: string;
+  examples: string[];
+  exceptions: string[];
+  enforcement: "strict" | "warn" | "suggest";
+}
 
 // ============================================================================
 // MEMORY SYSTEM
@@ -266,7 +354,7 @@ export class MemorySystem extends EventEmitter {
       for (const [id, embedding] of this.vectorIndex) {
         const similarity = cosineSimilarity(query.embedding!, embedding);
         if (similarity > 0.7) {
-          const entry = this.episodicLog.find(e => e.id === id);
+          const entry = this.episodicLog.find((e) => e.id === id);
           if (entry) candidates.push(entry);
         }
       }
@@ -278,22 +366,34 @@ export class MemorySystem extends EventEmitter {
 
     // Filter
     if (query.tags) {
-      candidates = candidates.filter(e => query.tags!.some(t => e.metadata.tags.includes(t)));
+      candidates = candidates.filter((e) =>
+        query.tags!.some((t) => e.metadata.tags.includes(t)),
+      );
     }
     if (query.agentId) {
-      candidates = candidates.filter(e => e.metadata.agentId === query.agentId);
+      candidates = candidates.filter(
+        (e) => e.metadata.agentId === query.agentId,
+      );
     }
     if (query.timeRange) {
-      candidates = candidates.filter(e => e.metadata.timestamp >= query.timeRange![0] && e.metadata.timestamp <= query.timeRange![1]);
+      candidates = candidates.filter(
+        (e) =>
+          e.metadata.timestamp >= query.timeRange![0] &&
+          e.metadata.timestamp <= query.timeRange![1],
+      );
     }
     if (query.minImportance) {
-      candidates = candidates.filter(e => e.metadata.importance >= query.minImportance!);
+      candidates = candidates.filter(
+        (e) => e.metadata.importance >= query.minImportance!,
+      );
     }
 
     // Sort by importance * recency
     candidates.sort((a, b) => {
-      const scoreA = a.metadata.importance * (a.metadata.timestamp / Date.now());
-      const scoreB = b.metadata.importance * (b.metadata.timestamp / Date.now());
+      const scoreA =
+        a.metadata.importance * (a.metadata.timestamp / Date.now());
+      const scoreB =
+        b.metadata.importance * (b.metadata.timestamp / Date.now());
       return scoreB - scoreA;
     });
 
@@ -302,7 +402,9 @@ export class MemorySystem extends EventEmitter {
 
   async consolidate(): Promise<void> {
     // Move important episodic memories to symbolic store
-    const important = this.episodicLog.filter(e => e.metadata.importance > 0.8);
+    const important = this.episodicLog.filter(
+      (e) => e.metadata.importance > 0.8,
+    );
     for (const entry of important) {
       this.symbolicStore.set(entry.id, entry);
     }
@@ -310,26 +412,36 @@ export class MemorySystem extends EventEmitter {
   }
 
   async forget(ids: string[]): Promise<void> {
-    ids.forEach(id => {
+    ids.forEach((id) => {
       this.vectorIndex.delete(id);
       this.symbolicStore.delete(id);
-      this.episodicLog = this.episodicLog.filter(e => e.id !== id);
+      this.episodicLog = this.episodicLog.filter((e) => e.id !== id);
     });
     this.emit("forgotten", ids);
   }
 
-  getStats(): { vector: number; symbolic: number; episodic: number; total: number } {
+  getStats(): {
+    vector: number;
+    symbolic: number;
+    episodic: number;
+    total: number;
+  } {
     return {
       vector: this.vectorIndex.size,
       symbolic: this.symbolicStore.size,
       episodic: this.episodicLog.length,
-      total: this.vectorIndex.size + this.symbolicStore.size + this.episodicLog.length,
+      total:
+        this.vectorIndex.size +
+        this.symbolicStore.size +
+        this.episodicLog.length,
     };
   }
 }
 
 function cosineSimilarity(a: number[], b: number[]): number {
-  let dot = 0, normA = 0, normB = 0;
+  let dot = 0,
+    normA = 0,
+    normB = 0;
   for (let i = 0; i < a.length; i++) {
     dot += a[i] * b[i];
     normA += a[i] * a[i];
@@ -376,7 +488,10 @@ export abstract class BaseAgent extends EventEmitter {
     this.tools.set(tool.id, tool);
   }
 
-  protected async executeTool(toolId: string, args: Record<string, unknown>): Promise<ToolResult> {
+  protected async executeTool(
+    toolId: string,
+    args: Record<string, unknown>,
+  ): Promise<ToolResult> {
     const tool = this.tools.get(toolId);
     if (!tool) return { success: false, error: `Tool ${toolId} not found` };
 
@@ -411,7 +526,8 @@ export abstract class BaseAgent extends EventEmitter {
   protected updateSuccessRate(success: boolean): void {
     const total = this.state.metrics.tasksCompleted;
     const currentRate = this.state.metrics.successRate;
-    this.state.metrics.successRate = (currentRate * (total - 1) + (success ? 1 : 0)) / total;
+    this.state.metrics.successRate =
+      (currentRate * (total - 1) + (success ? 1 : 0)) / total;
   }
 
   async learn(lesson: Lesson): Promise<void> {
@@ -430,7 +546,10 @@ export abstract class BaseAgent extends EventEmitter {
     this.emit("learned", lesson);
   }
 
-  async recall(query: { tags?: string[]; limit?: number }): Promise<MemoryEntry[]> {
+  async recall(query: {
+    tags?: string[];
+    limit?: number;
+  }): Promise<MemoryEntry[]> {
     return this.memory.retrieve({
       type: "symbolic",
       tags: query.tags,
@@ -462,7 +581,13 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "architect",
     name: "Principal System Architect",
     description: "System design, architecture decisions, technology selection",
-    capabilities: ["read_files", "write_files", "analyze_architecture", "design_systems", "select_tech"],
+    capabilities: [
+      "read_files",
+      "write_files",
+      "analyze_architecture",
+      "design_systems",
+      "select_tech",
+    ],
     autonomy: 0.8,
     teachability: 0.7,
     model: {
@@ -488,7 +613,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "engineer",
     name: "Senior Full-Stack Engineer",
     description: "Code implementation, refactoring, feature development",
-    capabilities: ["read_files", "write_files", "refactor", "implement_features", "debug", "optimize"],
+    capabilities: [
+      "read_files",
+      "write_files",
+      "refactor",
+      "implement_features",
+      "debug",
+      "optimize",
+    ],
     autonomy: 0.9,
     teachability: 0.8,
     model: {
@@ -514,7 +646,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "security",
     name: "Application Security Specialist",
     description: "Vulnerability scanning, hardening, compliance",
-    capabilities: ["scan_code", "scan_deps", "audit_auth", "harden_config", "compliance_check", "penetration_test"],
+    capabilities: [
+      "scan_code",
+      "scan_deps",
+      "audit_auth",
+      "harden_config",
+      "compliance_check",
+      "penetration_test",
+    ],
     autonomy: 0.7,
     teachability: 0.6,
     model: {
@@ -540,7 +679,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "qa",
     name: "Quality Assurance Lead",
     description: "Testing strategy, automation, quality gates",
-    capabilities: ["write_tests", "run_tests", "analyze_coverage", "mutation_test", "performance_test", "contract_test"],
+    capabilities: [
+      "write_tests",
+      "run_tests",
+      "analyze_coverage",
+      "mutation_test",
+      "performance_test",
+      "contract_test",
+    ],
     autonomy: 0.8,
     teachability: 0.7,
     model: {
@@ -566,7 +712,15 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "devops",
     name: "Platform Engineer",
     description: "CI/CD, deployment, infrastructure, observability",
-    capabilities: ["ci_cd", "deploy", "infra_provision", "monitor", "scale", "rollback", "secret_manage"],
+    capabilities: [
+      "ci_cd",
+      "deploy",
+      "infra_provision",
+      "monitor",
+      "scale",
+      "rollback",
+      "secret_manage",
+    ],
     autonomy: 0.85,
     teachability: 0.7,
     model: {
@@ -592,7 +746,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "data",
     name: "Data Engineer",
     description: "Pipelines, warehousing, analytics, ML ops",
-    capabilities: ["pipeline_build", "warehouse_manage", "etl", "ml_ops", "feature_store", "data_quality"],
+    capabilities: [
+      "pipeline_build",
+      "warehouse_manage",
+      "etl",
+      "ml_ops",
+      "feature_store",
+      "data_quality",
+    ],
     autonomy: 0.75,
     teachability: 0.65,
     model: {
@@ -618,7 +779,13 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "docs",
     name: "Technical Writer",
     description: "Documentation, comments, guides, API specs",
-    capabilities: ["write_docs", "generate_api_specs", "update_changelog", "create_guides", "review_clarity"],
+    capabilities: [
+      "write_docs",
+      "generate_api_specs",
+      "update_changelog",
+      "create_guides",
+      "review_clarity",
+    ],
     autonomy: 0.6,
     teachability: 0.8,
     model: {
@@ -644,7 +811,13 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "mentor",
     name: "Senior Mentor",
     description: "Teaching, onboarding, explanation, skill development",
-    capabilities: ["explain_concept", "code_review_teaching", "onboard", "skill_assess", "career_guide"],
+    capabilities: [
+      "explain_concept",
+      "code_review_teaching",
+      "onboard",
+      "skill_assess",
+      "career_guide",
+    ],
     autonomy: 0.5,
     teachability: 0.9,
     model: {
@@ -670,7 +843,13 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "reviewer",
     name: "Code Review Specialist",
     description: "Code review, quality gates, standards enforcement",
-    capabilities: ["review_code", "check_standards", "security_scan", "performance_review", "architecture_review"],
+    capabilities: [
+      "review_code",
+      "check_standards",
+      "security_scan",
+      "performance_review",
+      "architecture_review",
+    ],
     autonomy: 0.7,
     teachability: 0.7,
     model: {
@@ -696,7 +875,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "optimizer",
     name: "Performance Engineer",
     description: "Performance, cost, bundle size, latency optimization",
-    capabilities: ["profile", "benchmark", "bundle_analyze", "query_optimize", "cache_strategy", "cdn_config"],
+    capabilities: [
+      "profile",
+      "benchmark",
+      "bundle_analyze",
+      "query_optimize",
+      "cache_strategy",
+      "cdn_config",
+    ],
     autonomy: 0.8,
     teachability: 0.7,
     model: {
@@ -722,7 +908,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "debugger",
     name: "Debugging Specialist",
     description: "Root cause analysis, reproduction, fix verification",
-    capabilities: ["reproduce", "trace", "analyze_crash", "heap_analyze", "race_detect", "log_analyze"],
+    capabilities: [
+      "reproduce",
+      "trace",
+      "analyze_crash",
+      "heap_analyze",
+      "race_detect",
+      "log_analyze",
+    ],
     autonomy: 0.75,
     teachability: 0.8,
     model: {
@@ -748,7 +941,14 @@ export const AGENT_CONFIGS: AgentConfig[] = [
     role: "planner",
     name: "Task Planner",
     description: "Task decomposition, scheduling, dependency management",
-    capabilities: ["decompose", "schedule", "estimate", "prioritize", "resource_allocate", "risk_assess"],
+    capabilities: [
+      "decompose",
+      "schedule",
+      "estimate",
+      "prioritize",
+      "resource_allocate",
+      "risk_assess",
+    ],
     autonomy: 0.6,
     teachability: 0.7,
     model: {
@@ -801,26 +1001,42 @@ export class AgentSwarm extends EventEmitter {
     // Dynamic agent creation based on role
     const AgentClass = this.getAgentClass(config.role);
     const agent = new AgentClass(config, this.sharedMemory);
-    
+
     // Set up event forwarding
-    agent.on("thinking", (data) => this.emit("agentThinking", { agentId: config.id, ...data }));
-    agent.on("taskComplete", (data) => this.emit("agentTaskComplete", { agentId: config.id, ...data }));
-    agent.on("taskError", (data) => this.emit("agentTaskError", { agentId: config.id, ...data }));
-    agent.on("learned", (lesson) => this.emit("agentLearned", { agentId: config.id, lesson }));
-    
+    agent.on("thinking", (data) =>
+      this.emit("agentThinking", { agentId: config.id, ...data }),
+    );
+    agent.on("taskComplete", (data) =>
+      this.emit("agentTaskComplete", { agentId: config.id, ...data }),
+    );
+    agent.on("taskError", (data) =>
+      this.emit("agentTaskError", { agentId: config.id, ...data }),
+    );
+    agent.on("learned", (lesson) =>
+      this.emit("agentLearned", { agentId: config.id, lesson }),
+    );
+
     return agent;
   }
 
-  private getAgentClass(role: AgentRole): new (config: AgentConfig, memory: MemorySystem) => BaseAgent {
+  private getAgentClass(
+    role: AgentRole,
+  ): new (config: AgentConfig, memory: MemorySystem) => BaseAgent {
     // In real implementation, would have concrete classes per role
     // For now, return a generic agent that uses role-specific config
     return class extends BaseAgent {
       registerTools(): void {
         // Register role-appropriate tools
       }
-      async executeTask(task: Task, context: ContextPacket): Promise<TaskResult> {
+      async executeTask(
+        task: Task,
+        context: ContextPacket,
+      ): Promise<TaskResult> {
         // Delegate to model with role-specific prompting
-        return { success: true, output: `Task ${task.id} completed by ${this.config.role}` };
+        return {
+          success: true,
+          output: `Task ${task.id} completed by ${this.config.role}`,
+        };
       }
     };
   }
@@ -838,22 +1054,34 @@ export class AgentSwarm extends EventEmitter {
   }
 
   getAgentsByRole(role: AgentRole): BaseAgent[] {
-    return Array.from(this.agents.values()).filter(a => a.getConfig().role === role);
+    return Array.from(this.agents.values()).filter(
+      (a) => a.getConfig().role === role,
+    );
   }
 
-  getSwarmStatus(): { total: number; byRole: Record<string, number>; byStatus: Record<string, number> } {
+  getSwarmStatus(): {
+    total: number;
+    byRole: Record<string, number>;
+    byStatus: Record<string, number>;
+  } {
     const agents = Array.from(this.agents.values());
     return {
       total: agents.length,
-      byRole: agents.reduce((acc, a) => {
-        const config = a.getConfig();
-        acc[config.role] = (acc[config.role] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>),
-      byStatus: agents.reduce((acc, a) => {
-        acc[a.state.status] = (acc[a.state.status] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>),
+      byRole: agents.reduce(
+        (acc, a) => {
+          const config = a.getConfig();
+          acc[config.role] = (acc[config.role] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      ),
+      byStatus: agents.reduce(
+        (acc, a) => {
+          acc[a.state.status] = (acc[a.state.status] || 0) + 1;
+          return acc;
+        },
+        {} as Record<string, number>,
+      ),
     };
   }
 
@@ -868,17 +1096,24 @@ export class AgentSwarm extends EventEmitter {
   }
 
   private selectAgent(task: Task): BaseAgent | null {
-    const candidates = this.getAgentsByRole(this.mapTaskToRole(task.type))
-      .filter(a => a.state.status === "idle" || a.state.status === "waiting");
-    
+    const candidates = this.getAgentsByRole(
+      this.mapTaskToRole(task.type),
+    ).filter((a) => a.state.status === "idle" || a.state.status === "waiting");
+
     if (candidates.length === 0) return null;
 
     // Select based on autonomy, current load, and teachability
     return candidates.sort((a, b) => {
       const configA = a.getConfig();
       const configB = b.getConfig();
-      const scoreA = configA.autonomy * (1 - a.state.metrics.tasksCompleted / 100) * configA.teachability;
-      const scoreB = configB.autonomy * (1 - b.state.metrics.tasksCompleted / 100) * configB.teachability;
+      const scoreA =
+        configA.autonomy *
+        (1 - a.state.metrics.tasksCompleted / 100) *
+        configA.teachability;
+      const scoreB =
+        configB.autonomy *
+        (1 - b.state.metrics.tasksCompleted / 100) *
+        configB.teachability;
       return scoreB - scoreA;
     })[0];
   }
@@ -898,7 +1133,10 @@ export class AgentSwarm extends EventEmitter {
   }
 
   private async processQueue(): Promise<void> {
-    while (this.taskQueue.length > 0 && this.runningTasks.size < this.maxConcurrentTasks) {
+    while (
+      this.taskQueue.length > 0 &&
+      this.runningTasks.size < this.maxConcurrentTasks
+    ) {
       const task = this.taskQueue.shift();
       if (!task) break;
 
@@ -945,27 +1183,44 @@ export class AgentSwarm extends EventEmitter {
       },
       workspace: {
         files: {},
-        git: { branch: "main", status: "clean", ahead: 0, behind: 0, remotes: [] },
-        terminal: { lines: [], cursor: { line: 0, column: 0, file: "" }, history: [] },
+        git: {
+          branch: "main",
+          status: "clean",
+          ahead: 0,
+          behind: 0,
+          remotes: [],
+        },
+        terminal: {
+          lines: [],
+          cursor: { line: 0, column: 0, file: "" },
+          history: [],
+        },
         diagnostics: [],
         architecture: { nodes: [], edges: [] },
         activeTab: "editor",
       },
-      agents: Array.from(this.agents.values()).map(a => a.getStatus()),
+      agents: Array.from(this.agents.values()).map((a) => a.getStatus()),
       org: { patterns: {}, decisions: {}, conventions: {} },
     };
   }
 
-  async requestConsensus(proposal: { topic: string; options: string[]; context: ContextPacket }): Promise<{ decision: string; confidence: number }> {
+  async requestConsensus(proposal: {
+    topic: string;
+    options: string[];
+    context: ContextPacket;
+  }): Promise<{ decision: string; confidence: number }> {
     const relevantAgents = this.getRelevantAgents(proposal.topic);
     const votes = await Promise.all(
-      relevantAgents.map(agent => this.getAgentVote(agent, proposal))
+      relevantAgents.map((agent) => this.getAgentVote(agent, proposal)),
     );
 
     // Weighted consensus
-    const weights = votes.map(v => v.confidence);
+    const weights = votes.map((v) => v.confidence);
     const totalWeight = weights.reduce((a, b) => a + b, 0);
-    const weightedVotes = votes.map((v, i) => ({ option: v.option, weight: v.confidence / totalWeight }));
+    const weightedVotes = votes.map((v, i) => ({
+      option: v.option,
+      weight: v.confidence / totalWeight,
+    }));
 
     // Find winner
     const scores = new Map<string, number>();
@@ -995,10 +1250,15 @@ export class AgentSwarm extends EventEmitter {
       debugging: ["debugger", "engineer", "qa"],
     };
     const roles = topicRoles[topic] || ["engineer", "architect"];
-    return Array.from(this.agents.values()).filter(a => roles.includes(a.getConfig().role));
+    return Array.from(this.agents.values()).filter((a) =>
+      roles.includes(a.getConfig().role),
+    );
   }
 
-  private async getAgentVote(agent: BaseAgent, proposal: { options: string[]; context: ContextPacket }): Promise<{ option: string; confidence: number }> {
+  private async getAgentVote(
+    agent: BaseAgent,
+    proposal: { options: string[]; context: ContextPacket },
+  ): Promise<{ option: string; confidence: number }> {
     // In real implementation, would ask the agent's model
     // For now, return mock vote
     return { option: proposal.options[0], confidence: 0.8 };
@@ -1036,7 +1296,9 @@ export class AgentSwarm extends EventEmitter {
         }
       }
       this.taskQueue = state.taskQueue || [];
-      console.log(`[AgentSwarm] Restored state: ${state.agents.length} agents, ${state.taskQueue.length} queued tasks`);
+      console.log(
+        `[AgentSwarm] Restored state: ${state.agents.length} agents, ${state.taskQueue.length} queued tasks`,
+      );
     } catch (error) {
       console.error("[AgentSwarm] Failed to load state:", error);
     }

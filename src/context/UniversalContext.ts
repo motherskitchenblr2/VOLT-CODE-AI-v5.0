@@ -1,26 +1,26 @@
 /**
  * UNIVERSAL CONTEXT PROTOCOL — The Shared Understanding Bridge
- * 
+ *
  * This is the thin line between AI and Human — made thick, rich, and real.
  * Every piece of context flows through here. No copy-paste. No loss. Ever.
  */
 
 import { EventEmitter } from "node:events";
-import { 
-  ContextPacket, 
-  Position, 
-  Range, 
-  Viewport, 
-  FileMap, 
-  GitState, 
-  TerminalBuffer, 
-  Diagnostic, 
+import {
+  ContextPacket,
+  Position,
+  Range,
+  Viewport,
+  FileMap,
+  GitState,
+  TerminalBuffer,
+  Diagnostic,
   ArchitectureGraph,
   PatternLibrary,
   DecisionLedger,
   ConventionGraph,
   AgentState,
-  Task 
+  Task,
 } from "../agents/AgentSwarm";
 
 // ============================================================================
@@ -63,15 +63,30 @@ export class UniversalContextManager extends EventEmitter {
       human: {
         cursor: { line: 0, column: 0, file: "" },
         selection: [],
-        viewport: { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight },
+        viewport: {
+          top: 0,
+          left: 0,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        },
         intent: "explore",
         focus: "module",
         expertise: "expert",
       },
       workspace: {
         files: {},
-        git: { branch: "main", status: "clean", ahead: 0, behind: 0, remotes: ["origin"] },
-        terminal: { lines: [], cursor: { line: 0, column: 0, file: "" }, history: [] },
+        git: {
+          branch: "main",
+          status: "clean",
+          ahead: 0,
+          behind: 0,
+          remotes: ["origin"],
+        },
+        terminal: {
+          lines: [],
+          cursor: { line: 0, column: 0, file: "" },
+          history: [],
+        },
         diagnostics: [],
         architecture: { nodes: [], edges: [] },
         activeTab: "editor",
@@ -95,7 +110,9 @@ export class UniversalContextManager extends EventEmitter {
 
   registerProvider(provider: ContextProvider): void {
     this.providers.set(provider.id, provider);
-    console.log(`[UniversalContext] Registered provider: ${provider.name} (priority: ${provider.priority})`);
+    console.log(
+      `[UniversalContext] Registered provider: ${provider.name} (priority: ${provider.priority})`,
+    );
 
     // Subscribe to provider updates if available
     if (provider.subscribe) {
@@ -120,17 +137,28 @@ export class UniversalContextManager extends EventEmitter {
     this.throttledEmit();
   }
 
-  private deepMerge(target: ContextPacket, source: Partial<ContextPacket>): ContextPacket {
+  private deepMerge(
+    target: ContextPacket,
+    source: Partial<ContextPacket>,
+  ): ContextPacket {
     const result: ContextPacket = { ...target };
     for (const key of Object.keys(source) as Array<keyof ContextPacket>) {
       const sourceValue = source[key];
       if (sourceValue !== undefined) {
         const targetValue = target[key];
-        if (typeof sourceValue === 'object' && sourceValue !== null && !Array.isArray(sourceValue)) {
-          if (targetValue && typeof targetValue === 'object' && !Array.isArray(targetValue)) {
+        if (
+          typeof sourceValue === "object" &&
+          sourceValue !== null &&
+          !Array.isArray(sourceValue)
+        ) {
+          if (
+            targetValue &&
+            typeof targetValue === "object" &&
+            !Array.isArray(targetValue)
+          ) {
             (result as any)[key] = this.deepMerge(
               targetValue as unknown as ContextPacket,
-              sourceValue as unknown as Partial<ContextPacket>
+              sourceValue as unknown as Partial<ContextPacket>,
             );
           } else {
             (result as any)[key] = sourceValue;
@@ -161,7 +189,7 @@ export class UniversalContextManager extends EventEmitter {
 
   private emitContext(): void {
     this.emit("contextUpdate", this.currentContext);
-    this.subscribers.forEach(cb => cb(this.currentContext));
+    this.subscribers.forEach((cb) => cb(this.currentContext));
   }
 
   // ============================================================================
@@ -182,35 +210,35 @@ export class UniversalContextManager extends EventEmitter {
   // Human intent updates (called from UI)
   updateHumanCursor(cursor: Position): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      human: { ...this.currentContext.human, cursor }
+      human: { ...this.currentContext.human, cursor },
     });
     this.throttledEmit();
   }
 
   updateHumanSelection(selection: Range[]): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      human: { ...this.currentContext.human, selection }
+      human: { ...this.currentContext.human, selection },
     });
     this.throttledEmit();
   }
 
   updateHumanViewport(viewport: Viewport): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      human: { ...this.currentContext.human, viewport }
+      human: { ...this.currentContext.human, viewport },
     });
     this.throttledEmit();
   }
 
   updateHumanIntent(intent: ContextPacket["human"]["intent"]): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      human: { ...this.currentContext.human, intent }
+      human: { ...this.currentContext.human, intent },
     });
     this.throttledEmit();
   }
 
   updateHumanFocus(focus: ContextPacket["human"]["focus"]): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      human: { ...this.currentContext.human, focus }
+      human: { ...this.currentContext.human, focus },
     });
     this.throttledEmit();
   }
@@ -222,9 +250,12 @@ export class UniversalContextManager extends EventEmitter {
         ...this.currentContext.workspace,
         files: {
           ...this.currentContext.workspace.files,
-          [filePath]: { content, language: language || this.detectLanguage(filePath) }
-        }
-      }
+          [filePath]: {
+            content,
+            language: language || this.detectLanguage(filePath),
+          },
+        },
+      },
     });
     this.throttledEmit();
   }
@@ -233,14 +264,14 @@ export class UniversalContextManager extends EventEmitter {
     const files = { ...this.currentContext.workspace.files };
     delete files[filePath];
     this.currentContext = this.deepMerge(this.currentContext, {
-      workspace: { ...this.currentContext.workspace, files }
+      workspace: { ...this.currentContext.workspace, files },
     });
     this.throttledEmit();
   }
 
   updateActiveTab(tab: string): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      workspace: { ...this.currentContext.workspace, activeTab: tab }
+      workspace: { ...this.currentContext.workspace, activeTab: tab },
     });
     this.throttledEmit();
   }
@@ -248,7 +279,10 @@ export class UniversalContextManager extends EventEmitter {
   // Git updates
   updateGitState(git: Partial<GitState>): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      workspace: { ...this.currentContext.workspace, git: { ...this.currentContext.workspace.git, ...git } }
+      workspace: {
+        ...this.currentContext.workspace,
+        git: { ...this.currentContext.workspace.git, ...git },
+      },
     });
     this.throttledEmit();
   }
@@ -258,8 +292,8 @@ export class UniversalContextManager extends EventEmitter {
     this.currentContext = this.deepMerge(this.currentContext, {
       workspace: {
         ...this.currentContext.workspace,
-        terminal: { ...this.currentContext.workspace.terminal, ...buffer }
-      }
+        terminal: { ...this.currentContext.workspace.terminal, ...buffer },
+      },
     });
     this.throttledEmit();
   }
@@ -267,7 +301,7 @@ export class UniversalContextManager extends EventEmitter {
   // Diagnostics
   updateDiagnostics(diagnostics: Diagnostic[]): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      workspace: { ...this.currentContext.workspace, diagnostics }
+      workspace: { ...this.currentContext.workspace, diagnostics },
     });
     this.throttledEmit();
   }
@@ -275,7 +309,7 @@ export class UniversalContextManager extends EventEmitter {
   // Architecture
   updateArchitecture(arch: ArchitectureGraph): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      workspace: { ...this.currentContext.workspace, architecture: arch }
+      workspace: { ...this.currentContext.workspace, architecture: arch },
     });
     this.throttledEmit();
   }
@@ -289,50 +323,77 @@ export class UniversalContextManager extends EventEmitter {
   // Organizational knowledge
   updatePatterns(patterns: PatternLibrary): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      org: { ...this.currentContext.org, patterns }
+      org: { ...this.currentContext.org, patterns },
     });
     this.throttledEmit();
   }
 
   updateDecisions(decisions: DecisionLedger): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      org: { ...this.currentContext.org, decisions }
+      org: { ...this.currentContext.org, decisions },
     });
     this.throttledEmit();
   }
 
   updateConventions(conventions: ConventionGraph): void {
     this.currentContext = this.deepMerge(this.currentContext, {
-      org: { ...this.currentContext.org, conventions }
+      org: { ...this.currentContext.org, conventions },
     });
     this.throttledEmit();
   }
 
   // Task updates
   updateCurrentTask(task: Task | undefined): void {
-    this.currentContext = this.deepMerge(this.currentContext, { currentTask: task } as Partial<ContextPacket>);
+    this.currentContext = this.deepMerge(this.currentContext, {
+      currentTask: task,
+    } as Partial<ContextPacket>);
     this.throttledEmit();
   }
 
   // Utility
   private detectLanguage(filePath: string): string {
-    const ext = filePath.split('.').pop()?.toLowerCase();
+    const ext = filePath.split(".").pop()?.toLowerCase();
     const map: Record<string, string> = {
-      ts: "typescript", tsx: "typescript",
-      js: "javascript", jsx: "javascript",
-      py: "python", rs: "rust", go: "go",
-      java: "java", kt: "kotlin", cs: "csharp",
-      cpp: "cpp", cc: "cpp", c: "c", h: "c", hpp: "cpp",
-      rb: "ruby", php: "php", swift: "swift",
-      scala: "scala", clj: "clojure",
+      ts: "typescript",
+      tsx: "typescript",
+      js: "javascript",
+      jsx: "javascript",
+      py: "python",
+      rs: "rust",
+      go: "go",
+      java: "java",
+      kt: "kotlin",
+      cs: "csharp",
+      cpp: "cpp",
+      cc: "cpp",
+      c: "c",
+      h: "c",
+      hpp: "cpp",
+      rb: "ruby",
+      php: "php",
+      swift: "swift",
+      scala: "scala",
+      clj: "clojure",
       dart: "dart",
-      html: "html", css: "css", scss: "scss", sass: "sass",
-      json: "json", yaml: "yaml", yml: "yaml",
-      toml: "toml", ini: "ini", cfg: "ini",
-      md: "markdown", txt: "text",
-      sh: "bash", bash: "bash", zsh: "bash",
-      sql: "sql", graphql: "graphql",
-      dockerfile: "dockerfile", tf: "terraform",
+      html: "html",
+      css: "css",
+      scss: "scss",
+      sass: "sass",
+      json: "json",
+      yaml: "yaml",
+      yml: "yaml",
+      toml: "toml",
+      ini: "ini",
+      cfg: "ini",
+      md: "markdown",
+      txt: "text",
+      sh: "bash",
+      bash: "bash",
+      zsh: "bash",
+      sql: "sql",
+      graphql: "graphql",
+      dockerfile: "dockerfile",
+      tf: "terraform",
     };
     return ext ? map[ext] || "text" : "text";
   }
@@ -347,16 +408,20 @@ export class UniversalContextManager extends EventEmitter {
   private rebuildFromProviders(): void {
     // Start with current context as base
     const newContext = { ...this.currentContext };
-    
+
     // Sort providers by priority (highest first)
-    const sortedProviders = Array.from(this.providers.values())
-      .sort((a, b) => b.priority - a.priority);
+    const sortedProviders = Array.from(this.providers.values()).sort(
+      (a, b) => b.priority - a.priority,
+    );
 
     for (const provider of sortedProviders) {
       try {
         provider.updateContext(newContext);
       } catch (error) {
-        console.error(`[UniversalContext] Provider ${provider.name} failed:`, error);
+        console.error(
+          `[UniversalContext] Provider ${provider.name} failed:`,
+          error,
+        );
       }
     }
 
@@ -382,12 +447,24 @@ class HumanContextProvider implements ContextProvider {
   private expertise: ContextPacket["human"]["expertise"] = "expert";
 
   // Public setters (called from UI event handlers)
-  setCursor(cursor: Position): void { this.cursor = cursor; }
-  setSelection(selection: Range[]): void { this.selection = selection; }
-  setViewport(viewport: Viewport): void { this.viewport = viewport; }
-  setIntent(intent: ContextPacket["human"]["intent"]): void { this.intent = intent; }
-  setFocus(focus: ContextPacket["human"]["focus"]): void { this.focus = focus; }
-  setExpertise(expertise: ContextPacket["human"]["expertise"]): void { this.expertise = expertise; }
+  setCursor(cursor: Position): void {
+    this.cursor = cursor;
+  }
+  setSelection(selection: Range[]): void {
+    this.selection = selection;
+  }
+  setViewport(viewport: Viewport): void {
+    this.viewport = viewport;
+  }
+  setIntent(intent: ContextPacket["human"]["intent"]): void {
+    this.intent = intent;
+  }
+  setFocus(focus: ContextPacket["human"]["focus"]): void {
+    this.focus = focus;
+  }
+  setExpertise(expertise: ContextPacket["human"]["expertise"]): void {
+    this.expertise = expertise;
+  }
 
   subscribe(callback: (update: Partial<ContextPacket>) => void): () => void {
     // Poll for changes (in real impl, would use events)
@@ -406,7 +483,7 @@ class HumanContextProvider implements ContextProvider {
         intent: this.intent,
         focus: this.focus,
         expertise: this.expertise,
-      }
+      },
     };
   }
 
@@ -430,12 +507,18 @@ class WorkspaceContextProvider implements ContextProvider {
   private files: FileMap = {};
   private activeTab: string = "editor";
 
-  setFiles(files: FileMap): void { this.files = files; }
-  setActiveTab(tab: string): void { this.activeTab = tab; }
+  setFiles(files: FileMap): void {
+    this.files = files;
+  }
+  setActiveTab(tab: string): void {
+    this.activeTab = tab;
+  }
   updateFile(path: string, content: string, language: string): void {
     this.files[path] = { content, language };
   }
-  removeFile(path: string): void { delete this.files[path]; }
+  removeFile(path: string): void {
+    delete this.files[path];
+  }
 
   updateContext(context: ContextPacket): void {
     context.workspace.files = this.files;
@@ -509,7 +592,7 @@ class DiagnosticsContextProvider implements ContextProvider {
 
   clearDiagnostics(file?: string): void {
     if (file) {
-      this.diagnostics = this.diagnostics.filter(d => d.file !== file);
+      this.diagnostics = this.diagnostics.filter((d) => d.file !== file);
     } else {
       this.diagnostics = [];
     }
@@ -561,9 +644,15 @@ class OrgKnowledgeProvider implements ContextProvider {
   private decisions: DecisionLedger = {};
   private conventions: ConventionGraph = {};
 
-  setPatterns(patterns: PatternLibrary): void { this.patterns = patterns; }
-  setDecisions(decisions: DecisionLedger): void { this.decisions = decisions; }
-  setConventions(conventions: ConventionGraph): void { this.conventions = conventions; }
+  setPatterns(patterns: PatternLibrary): void {
+    this.patterns = patterns;
+  }
+  setDecisions(decisions: DecisionLedger): void {
+    this.decisions = decisions;
+  }
+  setConventions(conventions: ConventionGraph): void {
+    this.conventions = conventions;
+  }
 
   updateContext(context: ContextPacket): void {
     context.org = {
@@ -580,9 +669,12 @@ class OrgKnowledgeProvider implements ContextProvider {
 
 import { useEffect, useState, useCallback, useRef } from "react";
 
-export function useUniversalContext(): [ContextPacket, UniversalContextManager] {
-  const [context, setContext] = useState<ContextPacket>(() => 
-    universalContextManager.getContext()
+export function useUniversalContext(): [
+  ContextPacket,
+  UniversalContextManager,
+] {
+  const [context, setContext] = useState<ContextPacket>(() =>
+    universalContextManager.getContext(),
   );
   const managerRef = useRef(universalContextManager);
 
@@ -603,17 +695,26 @@ export function useUniversalContext(): [ContextPacket, UniversalContextManager] 
     universalContextManager.updateHumanViewport(viewport);
   }, []);
 
-  const updateHumanIntent = useCallback((intent: ContextPacket["human"]["intent"]) => {
-    universalContextManager.updateHumanIntent(intent);
-  }, []);
+  const updateHumanIntent = useCallback(
+    (intent: ContextPacket["human"]["intent"]) => {
+      universalContextManager.updateHumanIntent(intent);
+    },
+    [],
+  );
 
-  const updateHumanFocus = useCallback((focus: ContextPacket["human"]["focus"]) => {
-    universalContextManager.updateHumanFocus(focus);
-  }, []);
+  const updateHumanFocus = useCallback(
+    (focus: ContextPacket["human"]["focus"]) => {
+      universalContextManager.updateHumanFocus(focus);
+    },
+    [],
+  );
 
-  const updateFile = useCallback((filePath: string, content: string, language?: string) => {
-    universalContextManager.updateFile(filePath, content, language);
-  }, []);
+  const updateFile = useCallback(
+    (filePath: string, content: string, language?: string) => {
+      universalContextManager.updateFile(filePath, content, language);
+    },
+    [],
+  );
 
   const removeFile = useCallback((filePath: string) => {
     universalContextManager.removeFile(filePath);
@@ -628,59 +729,76 @@ export function useUniversalContext(): [ContextPacket, UniversalContextManager] 
   }, []);
 
   const appendTerminalLine = useCallback((line: string) => {
-    const provider = universalContextManager.getProviders().get("terminal") as TerminalContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("terminal") as TerminalContextProvider;
     provider.appendLine(line);
   }, []);
 
   const setTerminalCursor = useCallback((cursor: Position) => {
-    const provider = universalContextManager.getProviders().get("terminal") as TerminalContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("terminal") as TerminalContextProvider;
     provider.setCursor(cursor);
   }, []);
 
   const setDiagnostics = useCallback((diagnostics: Diagnostic[]) => {
-    const provider = universalContextManager.getProviders().get("diagnostics") as DiagnosticsContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("diagnostics") as DiagnosticsContextProvider;
     provider.setDiagnostics(diagnostics);
   }, []);
 
   const addDiagnostic = useCallback((diagnostic: Diagnostic) => {
-    const provider = universalContextManager.getProviders().get("diagnostics") as DiagnosticsContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("diagnostics") as DiagnosticsContextProvider;
     provider.addDiagnostic(diagnostic);
   }, []);
 
   const clearDiagnostics = useCallback((file?: string) => {
-    const provider = universalContextManager.getProviders().get("diagnostics") as DiagnosticsContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("diagnostics") as DiagnosticsContextProvider;
     provider.clearDiagnostics(file);
   }, []);
 
   const setArchitecture = useCallback((arch: ArchitectureGraph) => {
-    const provider = universalContextManager.getProviders().get("architecture") as ArchitectureContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("architecture") as ArchitectureContextProvider;
     provider.setArchitecture(arch);
   }, []);
 
   const setAgents = useCallback((agents: AgentState[]) => {
-    const provider = universalContextManager.getProviders().get("agents") as AgentContextProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("agents") as AgentContextProvider;
     provider.setAgents(agents);
   }, []);
 
   const setPatterns = useCallback((patterns: PatternLibrary) => {
-    const provider = universalContextManager.getProviders().get("org-knowledge") as OrgKnowledgeProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("org-knowledge") as OrgKnowledgeProvider;
     provider.setPatterns(patterns);
   }, []);
 
   const setDecisions = useCallback((decisions: DecisionLedger) => {
-    const provider = universalContextManager.getProviders().get("org-knowledge") as OrgKnowledgeProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("org-knowledge") as OrgKnowledgeProvider;
     provider.setDecisions(decisions);
   }, []);
 
   const setConventions = useCallback((conventions: ConventionGraph) => {
-    const provider = universalContextManager.getProviders().get("org-knowledge") as OrgKnowledgeProvider;
+    const provider = universalContextManager
+      .getProviders()
+      .get("org-knowledge") as OrgKnowledgeProvider;
     provider.setConventions(conventions);
   }, []);
 
-  return [
-    universalContextManager.getContext(),
-    universalContextManager
-  ];
+  return [universalContextManager.getContext(), universalContextManager];
 }
 
 // ============================================================================
@@ -704,7 +822,10 @@ setInterval(() => {
       },
       org: context.org,
     };
-    localStorage.setItem("volt_universal_context", JSON.stringify(serializable));
+    localStorage.setItem(
+      "volt_universal_context",
+      JSON.stringify(serializable),
+    );
   } catch (error) {
     console.error("[UniversalContext] Failed to save:", error);
   }

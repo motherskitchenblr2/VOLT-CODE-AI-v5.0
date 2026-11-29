@@ -1,6 +1,6 @@
 /**
  * INFINITE SESSION PERSISTENCE — Never Lose State, Ever
- * 
+ *
  * Local-first. CRDT-based. Survives crashes, reboots, years.
  * No time bars. No time limits. No gaps.
  */
@@ -25,7 +25,10 @@ export interface SessionData {
     code: string;
     language: string;
     cursor: { line: number; column: number };
-    selection: { start: { line: number; column: number }; end: { line: number; column: number } } | null;
+    selection: {
+      start: { line: number; column: number };
+      end: { line: number; column: number };
+    } | null;
     scrollPosition: { top: number; left: number };
     openFiles: string[];
     activeFile: string;
@@ -152,24 +155,26 @@ class Compression {
       const stream = new CompressionStream("gzip");
       const writer = stream.writable.getWriter();
       const reader = stream.readable.getReader();
-      
+
       writer.write(new TextEncoder().encode(data));
       writer.close();
-      
+
       const chunks: Uint8Array[] = [];
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         if (value) chunks.push(value);
       }
-      
-      const compressed = new Uint8Array(chunks.reduce((acc, chunk) => acc + chunk.length, 0));
+
+      const compressed = new Uint8Array(
+        chunks.reduce((acc, chunk) => acc + chunk.length, 0),
+      );
       let offset = 0;
       for (const chunk of chunks) {
         compressed.set(chunk, offset);
         offset += chunk.length;
       }
-      
+
       return btoa(String.fromCharCode(...compressed));
     }
     return data; // Fallback
@@ -177,28 +182,30 @@ class Compression {
 
   static async decompress(data: string): Promise<string> {
     if (typeof DecompressionStream !== "undefined") {
-      const binary = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      const binary = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
       const stream = new DecompressionStream("gzip");
       const writer = stream.writable.getWriter();
       const reader = stream.readable.getReader();
-      
+
       writer.write(binary);
       writer.close();
-      
+
       const chunks: Uint8Array[] = [];
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         if (value) chunks.push(value);
       }
-      
-      const decompressed = new Uint8Array(chunks.reduce((acc, chunk) => acc + chunk.length, 0));
+
+      const decompressed = new Uint8Array(
+        chunks.reduce((acc, chunk) => acc + chunk.length, 0),
+      );
       let offset = 0;
       for (const chunk of chunks) {
         decompressed.set(chunk, offset);
         offset += chunk.length;
       }
-      
+
       return new TextDecoder().decode(decompressed);
     }
     return data; // Fallback
@@ -316,7 +323,7 @@ class SimpleCRDT {
   }
 
   getOperationsSince(clock: number): CRDTOperation[] {
-    return this.history.filter(op => op.clock > clock);
+    return this.history.filter((op) => op.clock > clock);
   }
 
   toJSON(): string {
@@ -481,7 +488,7 @@ export class InfiniteSessionManager extends EventEmitter {
   private createSnapshot(data: SessionData): SessionSnapshot {
     const json = JSON.stringify(data);
     const checksum = this.calculateChecksum(json);
-    
+
     const snapshot: SessionSnapshot = {
       id: `snap_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
       timestamp: Date.now(),
@@ -495,7 +502,9 @@ export class InfiniteSessionManager extends EventEmitter {
 
     // Trim history
     if (this.snapshotHistory.length > this.config.maxSnapshots) {
-      this.snapshotHistory = this.snapshotHistory.slice(-this.config.maxSnapshots);
+      this.snapshotHistory = this.snapshotHistory.slice(
+        -this.config.maxSnapshots,
+      );
     }
 
     // Persist
@@ -520,25 +529,37 @@ export class InfiniteSessionManager extends EventEmitter {
     await Promise.allSettled(writePromises);
   }
 
-  private async persistToLocalStorage(snapshot: SessionSnapshot): Promise<void> {
+  private async persistToLocalStorage(
+    snapshot: SessionSnapshot,
+  ): Promise<void> {
     try {
       const key = `${this.config.storageKey}_${snapshot.id}`;
       let data = JSON.stringify(snapshot);
-      
-      if (this.config.enableCompression && data.length > this.config.compressionThreshold) {
+
+      if (
+        this.config.enableCompression &&
+        data.length > this.config.compressionThreshold
+      ) {
         data = await Compression.compress(data);
         data = `COMPRESSED:${data}`;
       }
-      
+
       localStorage.setItem(key, data);
-      
+
       // Update index
       const index = this.getSnapshotIndex();
-      index.push({ id: snapshot.id, timestamp: snapshot.timestamp, version: snapshot.version });
+      index.push({
+        id: snapshot.id,
+        timestamp: snapshot.timestamp,
+        version: snapshot.version,
+      });
       if (index.length > this.config.maxSnapshots) {
         index.shift();
       }
-      localStorage.setItem(`${this.config.storageKey}_index`, JSON.stringify(index));
+      localStorage.setItem(
+        `${this.config.storageKey}_index`,
+        JSON.stringify(index),
+      );
     } catch (error) {
       console.error("[InfiniteSession] LocalStorage persist failed:", error);
     }
@@ -546,10 +567,10 @@ export class InfiniteSessionManager extends EventEmitter {
 
   private async persistToIndexedDB(snapshot: SessionSnapshot): Promise<void> {
     if (typeof indexedDB === "undefined") return;
-    
+
     return new Promise((resolve, reject) => {
       const request = indexedDB.open("VoltInfiniteSession", 1);
-      
+
       request.onupgradeneeded = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
         if (!db.objectStoreNames.contains("snapshots")) {
@@ -559,7 +580,7 @@ export class InfiniteSessionManager extends EventEmitter {
           db.createObjectStore("index", { keyPath: "id" });
         }
       };
-      
+
       request.onsuccess = (event) => {
         const db = (event.target as IDBOpenDBRequest).result;
         const transaction = db.transaction("snapshots", "readwrite");
@@ -568,7 +589,7 @@ export class InfiniteSessionManager extends EventEmitter {
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
       };
-      
+
       request.onerror = () => reject(request.error);
     });
   }
@@ -578,7 +599,11 @@ export class InfiniteSessionManager extends EventEmitter {
     // Placeholder for desktop app integration
   }
 
-  private getSnapshotIndex(): Array<{ id: string; timestamp: number; version: number }> {
+  private getSnapshotIndex(): Array<{
+    id: string;
+    timestamp: number;
+    version: number;
+  }> {
     try {
       const index = localStorage.getItem(`${this.config.storageKey}_index`);
       return index ? JSON.parse(index) : [];
@@ -631,7 +656,8 @@ export class InfiniteSessionManager extends EventEmitter {
   addSession(session: SessionData["sessions"][0]): void {
     this.update((data) => {
       data.sessions.unshift(session);
-      if (data.sessions.length > 1000) data.sessions = data.sessions.slice(0, 1000);
+      if (data.sessions.length > 1000)
+        data.sessions = data.sessions.slice(0, 1000);
     });
   }
 
@@ -650,7 +676,8 @@ export class InfiniteSessionManager extends EventEmitter {
   addCheckpoint(checkpoint: SessionData["checkpoints"][0]): void {
     this.update((data) => {
       data.checkpoints.unshift(checkpoint);
-      if (data.checkpoints.length > 100) data.checkpoints = data.checkpoints.slice(0, 100);
+      if (data.checkpoints.length > 100)
+        data.checkpoints = data.checkpoints.slice(0, 100);
     });
   }
 
@@ -668,7 +695,7 @@ export class InfiniteSessionManager extends EventEmitter {
 
   private update(mutator: (data: SessionData) => void): void {
     if (!this.currentSnapshot) return;
-    
+
     const newData = JSON.parse(JSON.stringify(this.currentSnapshot.data));
     mutator(newData);
     this.createSnapshot(newData);
@@ -688,7 +715,11 @@ export class InfiniteSessionManager extends EventEmitter {
       () => this.recoverFromFileSystem(),
     ];
 
-    for (let attempt = 0; attempt < this.config.maxRecoveryAttempts; attempt++) {
+    for (
+      let attempt = 0;
+      attempt < this.config.maxRecoveryAttempts;
+      attempt++
+    ) {
       for (const strategy of strategies) {
         try {
           const snapshot = await strategy();
@@ -700,7 +731,10 @@ export class InfiniteSessionManager extends EventEmitter {
             return true;
           }
         } catch (error) {
-          console.warn(`[InfiniteSession] Recovery strategy ${strategy.name} failed:`, error);
+          console.warn(
+            `[InfiniteSession] Recovery strategy ${strategy.name} failed:`,
+            error,
+          );
         }
       }
     }
@@ -723,7 +757,7 @@ export class InfiniteSessionManager extends EventEmitter {
     const latest = index[index.length - 1];
     const key = `${this.config.storageKey}_${latest.id}`;
     const data = localStorage.getItem(key);
-    
+
     if (!data) return null;
 
     let parsed: SessionSnapshot;
@@ -821,7 +855,7 @@ export class InfiniteSessionManager extends EventEmitter {
 
   async importSession(json: string): Promise<void> {
     const data = JSON.parse(json);
-    
+
     if (data.snapshot) {
       this.currentSnapshot = data.snapshot;
     }
@@ -831,7 +865,7 @@ export class InfiniteSessionManager extends EventEmitter {
     if (data.crdt) {
       this.crdt = SimpleCRDT.fromJSON(data.crdt, "imported");
     }
-    
+
     this.emit("imported", { snapshotCount: this.snapshotHistory.length });
     await this.persistSnapshot(this.currentSnapshot!);
   }
@@ -844,7 +878,7 @@ export class InfiniteSessionManager extends EventEmitter {
     let hash = 0;
     for (let i = 0; i < data.length; i++) {
       const char = data.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash;
     }
     return hash.toString(16);
@@ -872,7 +906,8 @@ export class InfiniteSessionManager extends EventEmitter {
       indexedDBCount: 0, // Would need async check
       crdtOps: this.crdt.getOperationsSince(0).length,
       oldestSnapshot: this.snapshotHistory[0]?.timestamp || 0,
-      newestSnapshot: this.snapshotHistory[this.snapshotHistory.length - 1]?.timestamp || 0,
+      newestSnapshot:
+        this.snapshotHistory[this.snapshotHistory.length - 1]?.timestamp || 0,
     };
   }
 
@@ -929,10 +964,14 @@ export function useInfiniteSession(): [
     exportSession: () => Promise<string>;
     importSession: (json: string) => Promise<void>;
     clearAll: () => void;
-    getStorageStats: () => ReturnType<InfiniteSessionManager["getStorageStats"]>;
-  }
+    getStorageStats: () => ReturnType<
+      InfiniteSessionManager["getStorageStats"]
+    >;
+  },
 ] {
-  const [data, setData] = useState<SessionData>(() => infiniteSessionManager.getCurrentData());
+  const [data, setData] = useState<SessionData>(() =>
+    infiniteSessionManager.getCurrentData(),
+  );
   const managerRef = useRef(infiniteSessionManager);
 
   useEffect(() => {
@@ -960,9 +999,12 @@ export function useInfiniteSession(): [
     infiniteSessionManager.updateAgents(agents);
   }, []);
 
-  const updateTerminal = useCallback((terminal: Partial<SessionData["terminal"]>) => {
-    infiniteSessionManager.updateTerminal(terminal);
-  }, []);
+  const updateTerminal = useCallback(
+    (terminal: Partial<SessionData["terminal"]>) => {
+      infiniteSessionManager.updateTerminal(terminal);
+    },
+    [],
+  );
 
   const updateGit = useCallback((git: Partial<SessionData["git"]>) => {
     infiniteSessionManager.updateGit(git);
@@ -972,25 +1014,34 @@ export function useInfiniteSession(): [
     infiniteSessionManager.addSession(session);
   }, []);
 
-  const updateSettings = useCallback((settings: Partial<SessionData["settings"]>) => {
-    infiniteSessionManager.updateSettings(settings);
-  }, []);
+  const updateSettings = useCallback(
+    (settings: Partial<SessionData["settings"]>) => {
+      infiniteSessionManager.updateSettings(settings);
+    },
+    [],
+  );
 
   const updateUI = useCallback((ui: Partial<SessionData["ui"]>) => {
     infiniteSessionManager.updateUI(ui);
   }, []);
 
-  const addCheckpoint = useCallback((checkpoint: SessionData["checkpoints"][0]) => {
-    infiniteSessionManager.addCheckpoint(checkpoint);
-  }, []);
+  const addCheckpoint = useCallback(
+    (checkpoint: SessionData["checkpoints"][0]) => {
+      infiniteSessionManager.addCheckpoint(checkpoint);
+    },
+    [],
+  );
 
   const updateVault = useCallback((vault: Partial<SessionData["vault"]>) => {
     infiniteSessionManager.updateVault(vault);
   }, []);
 
-  const updateSentinel = useCallback((sentinel: Partial<SessionData["sentinel"]>) => {
-    infiniteSessionManager.updateSentinel(sentinel);
-  }, []);
+  const updateSentinel = useCallback(
+    (sentinel: Partial<SessionData["sentinel"]>) => {
+      infiniteSessionManager.updateSentinel(sentinel);
+    },
+    [],
+  );
 
   const exportSession = useCallback(async () => {
     return infiniteSessionManager.exportSession();
@@ -1026,7 +1077,7 @@ export function useInfiniteSession(): [
       importSession,
       clearAll,
       getStorageStats,
-    }
+    },
   ];
 }
 
@@ -1065,7 +1116,10 @@ setInterval(() => {
       vault: data.vault,
       sentinel: data.sentinel,
     };
-    localStorage.setItem("volt_infinite_session_critical", JSON.stringify(critical));
+    localStorage.setItem(
+      "volt_infinite_session_critical",
+      JSON.stringify(critical),
+    );
   } catch (error) {
     console.error("[InfiniteSession] Critical save failed:", error);
   }
