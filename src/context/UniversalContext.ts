@@ -5,7 +5,7 @@
  * Every piece of context flows through here. No copy-paste. No loss. Ever.
  */
 
-import { EventEmitter } from "node:events";
+import { EventEmitter } from "eventemitter3";
 import {
   ContextPacket,
   Position,
