@@ -26,7 +26,10 @@ export const AboutView: React.FC<AboutViewProps> = ({
   onBack,
 }) => {
   return (
-    <Panel padded={true} className="p-4 sm:p-8 max-w-2xl mx-auto pb-24">
+    <Panel
+      padded={true}
+      className="p-4 sm:p-8 max-w-2xl mx-auto min-h-[100dvh] overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-24"
+    >
       <div className="bg-[#1B2336] p-12 shadow-2xl rounded-[var(--ds-radius-lg)] border border-[var(--ds-color-border)] font-serif relative">
         <button
           onClick={onBack}

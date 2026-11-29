@@ -210,12 +210,16 @@ export const EditorView: React.FC<EditorViewProps> = ({
       }
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setShowAgentPanel(true);
+        // Toggle Command Palette
+        // This will be handled by parent App component via context
+        window.dispatchEvent(new CustomEvent("volt:command-palette:toggle"));
       }
       if (e.key === "Escape") {
         setShowConfigSheet(false);
         setShowAgentPanel(false);
         setShowTokenPanel(false);
+        // Also close Command Palette
+        window.dispatchEvent(new CustomEvent("volt:command-palette:close"));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -755,7 +759,7 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
                         );
                       }
                     }}
-                    className="h-10 w-full max-w-[180px] text-sm font-mono bg-transparent border border-[var(--color-border)] rounded-full px-3 py-1 text-[var(--color-foreground)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
+                    className="min-h-[44px] h-11 w-full max-w-[180px] text-sm font-mono bg-transparent border border-[var(--color-border)] rounded-full px-3 py-1 text-[var(--color-foreground)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ring)]"
                   >
                     {modelGroups.map(([provider, models]) => (
                       <optgroup

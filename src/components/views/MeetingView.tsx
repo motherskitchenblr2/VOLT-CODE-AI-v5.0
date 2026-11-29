@@ -98,7 +98,10 @@ export const MeetingView: React.FC<MeetingViewProps> = ({
       : null;
 
   return (
-    <Panel padded={true} className="p-4 sm:p-8">
+    <Panel
+      padded={true}
+      className="p-4 sm:p-8 min-h-[100dvh] overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-16"
+    >
       <MeetingPanel onClose={onClose} />
       <div className="p-4 md:p-6 space-y-4">
         {guidance && !guidanceDismissed && (

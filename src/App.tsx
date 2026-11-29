@@ -7,16 +7,18 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { classifyTask, smartRoute } from "./lib/smartRouter";
 import { detectLanguage } from "./lib/detectLanguage";
-import { RepoOpsPanel } from "./components/RepoOpsPanel";
 import { useApiGateway } from "./hooks/useApiGateway";
 import { Sparkles, Zap, Bot, GitBranch, Users } from "lucide-react";
 import "highlight.js/styles/atom-one-dark.css";
 import { Analytics } from "@vercel/analytics/react";
 
 import { ResponsiveContainer } from "./components/ResponsiveContainer";
-import { AdminCenter } from "./components/AdminCenter";
 import { TerminalPanel } from "./components/TerminalPanel";
 import { PRReviewDashboard } from "./components/PRReviewDashboard";
+import { CommandPalette } from "./components/CommandPalette";
+import { universalContextManager } from "./context/UniversalContext";
+import { infiniteSessionManager } from "./persistence/InfiniteSession";
+import { getAgentSwarm } from "./agents/AgentSwarm";
 
 import { riskLevel, levelLabel } from "./lib/sentinel/analyzers";
 import { ConsensusEngine, runOrchestration } from "./services/AgentWorkforce";
@@ -32,6 +34,11 @@ import { AboutView } from "./components/views/AboutView";
 import { GitHubView } from "./components/views/GitHubView";
 import { MeetingView } from "./components/views/MeetingView";
 import { DiagnosticsColumn } from "./components/views/DiagnosticsColumn";
+import { SentinelView } from "./components/views/SentinelView";
+import { PRReviewView } from "./components/views/PRReviewView";
+import { HistoryView } from "./components/views/HistoryView";
+import { RepoOpsView } from "./components/views/RepoOpsView";
+import { AdminView } from "./components/views/AdminView";
 import {
   DiffModal,
   ReportDrawer,
@@ -297,6 +304,50 @@ const App: React.FC = () => {
   const [, setCurrentModelName] = useState("");
   const [autoApplyFixes, setAutoApplyFixes] = useState(false);
   const [enableSentinel, setEnableSentinel] = useState(false);
+
+  // Command Palette
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [commandPaletteQuery, setCommandPaletteQuery] = useState("");
+
+  // Initialize subsystems
+  const agentSwarm = getAgentSwarm();
+  const universalContext = universalContextManager;
+  const infiniteSession = infiniteSessionManager;
+
+  // Initialize subsystems on mount
+  useEffect(() => {
+    agentSwarm.startAutoSave();
+    infiniteSession.initialize().catch(console.error);
+    universalContext.startAutoUpdate();
+    console.log("[App] All subsystems initialized");
+  }, []);
+
+  // Command Palette keyboard shortcuts
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        e.preventDefault();
+        setShowCommandPalette(!showCommandPalette);
+      }
+      if (e.key === "Escape") {
+        setShowCommandPalette(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    // Also listen for custom events from EditorView
+    const handleToggle = () => setShowCommandPalette(!showCommandPalette);
+    const handleClose = () => setShowCommandPalette(false);
+
+    window.addEventListener("volt:command-palette:toggle", handleToggle);
+    window.addEventListener("volt:command-palette:close", handleClose);
+
+    return () => {
+      window.removeEventListener("keydown", handleGlobalKeyDown);
+      window.removeEventListener("volt:command-palette:toggle", handleToggle);
+      window.removeEventListener("volt:command-palette:close", handleClose);
+    };
+  }, []);
 
   const [aboutDocPage, setAboutDocPage] = useState<
     "whitepaper" | "changelog" | "comparison"
@@ -1421,8 +1472,23 @@ const App: React.FC = () => {
           onBack={() => setActiveTab("editor")}
         />
       );
-    if (activeTab === "repo-ops")
-      return <RepoOpsPanel addLog={(m, l) => addLog(m, l || "info")} />;
+    if (activeTab === "sentinel")
+      return (
+        <SentinelView
+          sentinelLevel={sentinelLevel}
+          sentinelLabel={sentinelLabel}
+          sentinelIssues={sentinelIssues}
+        />
+      );
+    if (activeTab === "pr-review")
+      return (
+        <PRReviewView
+          _sentinelLevel={sentinelLevel}
+          _sentinelLabel={sentinelLabel}
+        />
+      );
+    if (activeTab === "history") return <HistoryView />;
+    if (activeTab === "repo-ops") return <RepoOpsView addLog={addLog} />;
     if (activeTab === "github")
       return (
         <GitHubView
@@ -1446,7 +1512,7 @@ const App: React.FC = () => {
       );
     if (activeTab === "admin")
       return (
-        <AdminCenter
+        <AdminView
           tokensUsed={tokensUsed}
           activeAgents={activeAgents}
           emergencyHalt={() => {
@@ -1459,13 +1525,13 @@ const App: React.FC = () => {
           isSystemHalted={isSystemHalted}
           auditLogs={auditLogs}
           onRefreshLogs={fetchAuditLogs}
-          onMaintenanceToggle={setIsMaintenanceActive}
+          _onMaintenanceToggle={setIsMaintenanceActive}
           isMaintenanceActive={isMaintenanceActive}
           checkpoints={checkpoints}
           onRestoreCheckpoint={onRestoreCheckpoint}
           enableSentinel={enableSentinel}
           onToggleSentinel={() => setEnableSentinel(!enableSentinel)}
-          username={username}
+          _username={username}
         />
       );
     if (activeTab === "swarm")
@@ -1665,7 +1731,7 @@ const App: React.FC = () => {
       )}
       <ResponsiveContainer
         content={renderContent()}
-        terminal={
+        _terminal={
           <TerminalPanel
             logs={terminalLogs}
             setLogs={setTerminalLogs}
@@ -1674,7 +1740,7 @@ const App: React.FC = () => {
             applyFixes={applyAllFixes}
           />
         }
-        diagnostics={
+        _diagnostics={
           <DiagnosticsColumn
             sentinelIssues={sentinelIssues}
             consensusScore={consensusScore}
@@ -1687,6 +1753,7 @@ const App: React.FC = () => {
         setCurrentView={setActiveTab as (v: string) => void}
         sentinelLevel={sentinelLevel}
         sentinelLabel={sentinelLabel}
+        selectedModel={selectedModel}
       />
       <DiffModal
         showDiff={showDiff}
@@ -1726,6 +1793,11 @@ const App: React.FC = () => {
         loginPassword={loginPassword}
         setLoginPassword={setLoginPassword}
         handleLogin={handleLogin}
+      />
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+        onCommand={(cmd) => cmd.action()}
       />
       <Analytics />
     </div>
