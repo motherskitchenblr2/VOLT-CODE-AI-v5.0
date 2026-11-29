@@ -5,7 +5,7 @@
  * No time bars. No time limits. No gaps.
  */
 
-import { EventEmitter } from "node:events";
+import { EventEmitter } from "eventemitter3";
 
 // ============================================================================
 // TYPES
