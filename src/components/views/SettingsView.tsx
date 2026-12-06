@@ -331,8 +331,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
           <p className="text-[10px] text-[#94A3B8] -mt-2 mb-1">
-            Keys are encrypted and stored in the MongoDB secret vault. Entering
-            a key auto-syncs it to the vault.
+            Keys are stored in this browser&apos;s local storage, not an encrypted vault.
+            Avoid using shared devices.
           </p>
           <Input
             label="OpenRouter Key"

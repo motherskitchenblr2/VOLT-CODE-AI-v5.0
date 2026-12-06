@@ -252,9 +252,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
         : "bg-[var(--color-destructive)]";
 
   return (
-    <div className="relative flex flex-col h-[100dvh] w-full bg-[var(--color-background)] overflow-hidden">
+    <div className="editor-workbench">
+      <div className="editor-intro">
+        <div><span className="editor-eyebrow"><span /> YOUR AI WORKSPACE</span><h1>Make good code <span>great.</span></h1><p>Write, analyze, and improve your code with your AI team.</p></div>
+        <div className="editor-intro-icon" aria-hidden="true"><Zap size={24} fill="currentColor" /></div>
+      </div>
       {/* ── Minimal Top Bar ── */}
-      <header className="fixed top-0 left-0 right-0 z-[var(--z-sticky)] h-12 shrink-0 bg-[var(--color-background)]/80 backdrop-blur-md border-b border-[var(--color-border)] flex items-center justify-between px-3">
+      <header className="editor-toolbar">
         {/* Left: Menu + Title */}
         <div className="flex items-center gap-2 min-w-0">
           <button
@@ -345,10 +349,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
       </header>
 
       {/* ── Main Editor Canvas ── */}
-      <main
-        className="relative flex flex-col flex-1 min-h-[calc(100dvh-130px)] pt-[88px] pb-[calc(140px+env(safe-area-inset-bottom))] overflow-hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
+      <main className="editor-canvas">
         {/* Analyzing indicator */}
         {isAnalyzing && (
           <div className="fixed top-12 left-0 right-0 z-[var(--z-sticky)] bg-[var(--color-accent)] text-[var(--color-on-accent)] px-3 py-1.5 flex items-center justify-center gap-2 text-xs font-bold">
@@ -358,7 +359,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         )}
 
         {/* Mobile-only horizontal sliding rail for quick config access */}
-        <div className="block md:hidden flex flex-row items-center gap-1.5 overflow-x-auto no-scrollbar py-1.5 px-2 bg-neutral-950/90 border-b border-neutral-800">
+        <div className="editor-quick-controls flex flex-row items-center gap-1.5 overflow-x-auto no-scrollbar py-2 px-3 border-b border-[var(--color-border)]">
           <button
             onClick={() => setShowConfigSheet(true)}
             className="flex items-center gap-1 px-2 py-1 rounded-full bg-[var(--color-muted)] border border-[var(--color-border)] text-[var(--color-foreground)] text-[10px] font-bold whitespace-nowrap shrink-0"
@@ -439,9 +440,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
           </div>
 
           {/* Editor textarea - full viewport with language sync */}
-          <div className="flex-1 w-full flex flex-col touch-pan-y overscroll-contain min-h-[350px] pl-8 md:pl-0">
+          <div className="flex-1 w-full flex flex-col touch-pan-y overscroll-contain min-h-[350px] pl-8">
             <textarea
               ref={textareaRef}
+              aria-label="Code editor"
               value={code}
               onChange={(e) => {
                 handleCodeChange(e.target.value);
@@ -491,7 +493,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         )}
 
         {/* Floating Action Buttons (FABs) - Bottom area, above bottom dock */}
-        <div className="absolute bottom-[calc(90px+env(safe-area-inset-bottom))] right-3 left-3 md:bottom-6 md:right-6 md:left-auto md:w-auto z-[calc(var(--z-sticky)+1)] flex flex-col-reverse md:flex-row-reverse gap-3 pointer-events-none pb-safe">
+        <div className="editor-actions flex flex-col-reverse md:flex-row-reverse gap-3">
           {/* Primary CTAs side-by-side on mobile: RUN AI + AGENT CHAT */}
           <div className="flex flex-col md:flex-row-reverse gap-2 w-full md:w-auto pointer-events-auto">
             {/* RUN AI Button */}
@@ -506,7 +508,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <span className="hidden sm:inline">
                 {isAnalyzing ? "ANALYZING..." : "RUN AI"}
               </span>
-              <span className="sm:hidden">{isAnalyzing ? "..." : "AI"}</span>
+              <span className="sm:hidden">{isAnalyzing ? "Analyzing..." : "Run AI"}</span>
             </motion.button>
 
             {/* AGENT CHAT Button */}
@@ -524,7 +526,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <span className="hidden sm:inline">
                 {showAgentChat ? "CLOSE CHAT" : "AGENT CHAT"}
               </span>
-              <span className="sm:hidden">{showAgentChat ? "✕" : "💬"}</span>
+              <span className="sm:hidden">Agent chat</span>
             </motion.button>
           </div>
 

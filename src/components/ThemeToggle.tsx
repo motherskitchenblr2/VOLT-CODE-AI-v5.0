@@ -4,20 +4,26 @@ import { Moon, Sun } from "lucide-react";
 /** Day (neumorphic) / Dark theme switch. Persists in localStorage; attr on <html>. */
 export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const [isDay, setIsDay] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true;
+    if (typeof window === "undefined") return false;
     const stored = localStorage.getItem("volt-theme");
-    if (stored) return stored !== "dark";
-    return document.documentElement.dataset.theme !== "dark";
+    return stored ? stored === "day" : false;
   });
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDay ? "day" : "dark";
   }, [isDay]);
 
+  useEffect(() => {
+    const syncTheme = () => setIsDay(localStorage.getItem("volt-theme") === "day");
+    window.addEventListener("volt:theme-change", syncTheme);
+    return () => window.removeEventListener("volt:theme-change", syncTheme);
+  }, []);
+
   const toggle = () => {
     const next = !isDay;
-    setIsDay(next);
     localStorage.setItem("volt-theme", next ? "day" : "dark");
+    setIsDay(next);
+    window.dispatchEvent(new Event("volt:theme-change"));
   };
 
   return (
