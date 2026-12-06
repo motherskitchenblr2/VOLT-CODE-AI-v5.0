@@ -79,10 +79,11 @@ export const GitHubWorkspace: React.FC<GitHubWorkspaceProps> = ({
         {activeSubTab === "explorer" && (
           <div className="space-y-1">
             {files.map((f) => (
-              <div
+              <button
+                type="button"
                 key={f.path}
                 onClick={() => onFileSelect(f.path)}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                className={`w-full text-left flex items-center justify-between px-3 py-2 rounded-xl border transition-all cursor-pointer ${
                   selectedFilePath === f.path
                     ? "vol-acc-wash vol-ring-strong vol-t1 font-extrabold"
                     : "bg-transparent border-transparent vol-t1 hover:vol-wash"
@@ -95,7 +96,7 @@ export const GitHubWorkspace: React.FC<GitHubWorkspaceProps> = ({
                 {selectedFilePath === f.path && (
                   <CheckCircle className="w-4 h-4 vol-accent shrink-0" />
                 )}
-              </div>
+              </button>
             ))}
             {files.length === 0 && (
               <div className="text-center vol-t2 py-24 text-xs font-mono">
@@ -123,16 +124,6 @@ export const GitHubWorkspace: React.FC<GitHubWorkspaceProps> = ({
               </span>
             </div>
 
-            <div className="p-3 vol-elev rounded-xl hover:vol-wash cursor-pointer flex justify-between items-center transition-colors">
-              <div>
-                <div className="font-semibold vol-t1">
-                  feature/v6-enterprise-upgrade
-                </div>
-                <div className="text-[10px] vol-t2 mt-0.5">
-                  Updated 4 hours ago
-                </div>
-              </div>
-            </div>
           </div>
         )}
 

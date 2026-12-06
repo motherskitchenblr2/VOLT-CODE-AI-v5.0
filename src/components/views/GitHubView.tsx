@@ -44,6 +44,7 @@ export interface GitHubViewProps {
   handleLoadIssue: (issue: GitHubIssue) => void;
   fetchGithubData: () => void;
   githubFiles: Array<{ path: string; sha: string }>;
+  onFileSelect: (path: string, sha: string) => void;
 }
 
 export const GitHubView: React.FC<GitHubViewProps> = ({
@@ -59,6 +60,7 @@ export const GitHubView: React.FC<GitHubViewProps> = ({
   handleLoadIssue,
   fetchGithubData,
   githubFiles,
+  onFileSelect,
 }) => {
   return (
     <Panel
@@ -97,9 +99,7 @@ export const GitHubView: React.FC<GitHubViewProps> = ({
             files={githubFiles}
             onFileSelect={(path: string) => {
               const f = githubFiles.find((x) => x.path === path);
-              if (f) {
-                // File select handled by parent via handleLoadIssue or similar
-              }
+              if (f) onFileSelect(f.path, f.sha);
             }}
             selectedFilePath={loadedFilePath}
           />
