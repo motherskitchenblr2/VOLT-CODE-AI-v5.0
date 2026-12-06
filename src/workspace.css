@@ -1,8 +1,22 @@
 /* Shared materials for the workspace and existing views. */
-.canvas-line-numbers { display: none; }
-.canvas-suggestions { display: flex; width: 100%; max-height: 20rem; }
-@media (min-width: 640px) { .canvas-line-numbers { display: flex; } }
-@media (min-width: 1024px) { .canvas-suggestions { width: 24rem; } }
+.canvas-line-numbers {
+  display: none;
+}
+.canvas-suggestions {
+  display: flex;
+  width: 100%;
+  max-height: 20rem;
+}
+@media (min-width: 640px) {
+  .canvas-line-numbers {
+    display: flex;
+  }
+}
+@media (min-width: 1024px) {
+  .canvas-suggestions {
+    width: 24rem;
+  }
+}
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;

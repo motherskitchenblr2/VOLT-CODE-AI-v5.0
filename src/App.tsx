@@ -7,7 +7,10 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { classifyTask, smartRoute } from "./lib/smartRouter";
 import { detectLanguage } from "./lib/detectLanguage";
-import { collectWorkspaceBackup, parseWorkspaceBackup } from "./lib/workspaceBackup";
+import {
+  collectWorkspaceBackup,
+  parseWorkspaceBackup,
+} from "./lib/workspaceBackup";
 import { useApiGateway } from "./hooks/useApiGateway";
 import { Sparkles, Zap, Bot, GitBranch, Users } from "lucide-react";
 import "highlight.js/styles/atom-one-dark.css";
@@ -1205,7 +1208,13 @@ const App: React.FC = () => {
   const exportWorkspaceData = () => {
     const data = collectWorkspaceBackup(localStorage);
     const blob = new Blob(
-      [JSON.stringify({ source: "volt-workspace-backup", version: 2, data }, null, 2)],
+      [
+        JSON.stringify(
+          { source: "volt-workspace-backup", version: 2, data },
+          null,
+          2,
+        ),
+      ],
       { type: "application/json" },
     );
     const url = URL.createObjectURL(blob);

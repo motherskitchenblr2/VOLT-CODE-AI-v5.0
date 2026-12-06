@@ -56,7 +56,8 @@ export class ErrorBoundary extends Component<Props, State> {
           </h1>
           <p className="vol-t2 text-xs mb-1">
             The interface hit an unexpected error. Your sessions are still
-            stored locally. The backup includes selected sessions, checkpoints and preferences; saved code may contain secrets.
+            stored locally. The backup includes selected sessions, checkpoints
+            and preferences; saved code may contain secrets.
           </p>
           <p className="text-red-400/80 text-[10px] font-mono mb-6 break-all">
             {this.state.message}

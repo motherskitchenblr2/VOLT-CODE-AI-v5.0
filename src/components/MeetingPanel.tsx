@@ -67,7 +67,6 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
       "system",
     );
 
-
     const synced = communicationService.getMeeting(newMeeting.id);
     if (synced) setMeeting({ ...synced });
   }, []);
@@ -314,7 +313,10 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
         )}
       </AnimatePresence>
 
-      <p className="vol-t2 text-sm mb-4">Messages are recorded locally for this open meeting. Agent replies and task execution are not connected.</p>
+      <p className="vol-t2 text-sm mb-4">
+        Messages are recorded locally for this open meeting. Agent replies and
+        task execution are not connected.
+      </p>
 
       {/* Main Layout — single column on mobile, 3-column on desktop */}
       <div className="grid gap-4 sm:grid-cols-3 lg:gap-6">

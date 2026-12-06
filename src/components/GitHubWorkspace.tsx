@@ -123,7 +123,6 @@ export const GitHubWorkspace: React.FC<GitHubWorkspaceProps> = ({
                 Active
               </span>
             </div>
-
           </div>
         )}
 

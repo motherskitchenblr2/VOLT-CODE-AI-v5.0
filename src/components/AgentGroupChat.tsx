@@ -118,8 +118,14 @@ export const AgentGroupChat: React.FC<AgentGroupChatProps> = ({
                 >
                   {!isSystem && (
                     <p className="text-xs font-bold mb-1">
-                      <span style={sender ? { color: sender.color } : undefined}>{sender?.name ?? message.senderName}</span>
-                      {sender && <span className="vol-t2 ml-2">{sender.role}</span>}
+                      <span
+                        style={sender ? { color: sender.color } : undefined}
+                      >
+                        {sender?.name ?? message.senderName}
+                      </span>
+                      {sender && (
+                        <span className="vol-t2 ml-2">{sender.role}</span>
+                      )}
                     </p>
                   )}
 
