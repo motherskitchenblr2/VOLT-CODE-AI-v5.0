@@ -5,6 +5,9 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    allowedHosts: ["sb-qkod6cpuu796.vercel.run"],
+  },
   build: {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
