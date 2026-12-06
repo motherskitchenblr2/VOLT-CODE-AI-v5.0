@@ -14,7 +14,8 @@ export const ThemeToggle: React.FC<{ compact?: boolean }> = ({ compact }) => {
   }, [isDay]);
 
   useEffect(() => {
-    const syncTheme = () => setIsDay(localStorage.getItem("volt-theme") === "day");
+    const syncTheme = () =>
+      setIsDay(localStorage.getItem("volt-theme") === "day");
     window.addEventListener("volt:theme-change", syncTheme);
     return () => window.removeEventListener("volt:theme-change", syncTheme);
   }, []);

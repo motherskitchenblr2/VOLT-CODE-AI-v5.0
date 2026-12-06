@@ -254,8 +254,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
   return (
     <div className="editor-workbench">
       <div className="editor-intro">
-        <div><span className="editor-eyebrow"><span /> YOUR AI WORKSPACE</span><h1>Make good code <span>great.</span></h1><p>Write, analyze, and improve your code with your AI team.</p></div>
-        <div className="editor-intro-icon" aria-hidden="true"><Zap size={24} fill="currentColor" /></div>
+        <div>
+          <span className="editor-eyebrow">
+            <span /> YOUR AI WORKSPACE
+          </span>
+          <h1>
+            Make good code <span>great.</span>
+          </h1>
+          <p>Write, analyze, and improve your code with your AI team.</p>
+        </div>
+        <div className="editor-intro-icon" aria-hidden="true">
+          <Zap size={24} fill="currentColor" />
+        </div>
       </div>
       {/* ── Minimal Top Bar ── */}
       <header className="editor-toolbar">
@@ -508,7 +518,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
               <span className="hidden sm:inline">
                 {isAnalyzing ? "ANALYZING..." : "RUN AI"}
               </span>
-              <span className="sm:hidden">{isAnalyzing ? "Analyzing..." : "Run AI"}</span>
+              <span className="sm:hidden">
+                {isAnalyzing ? "Analyzing..." : "Run AI"}
+              </span>
             </motion.button>
 
             {/* AGENT CHAT Button */}
