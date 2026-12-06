@@ -235,7 +235,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Workspace Backup
           </div>
           <p className="text-[10px] text-[#94A3B8] mb-4">
-            Export selected sessions, checkpoints, preferences and repository links. Saved code can contain secrets; review the file before sharing. Other workspace data is not included.
+            Export selected sessions, checkpoints, preferences and repository
+            links. Saved code can contain secrets; review the file before
+            sharing. Other workspace data is not included.
           </p>
           <div className="flex gap-3">
             <Button variant="ghost" size="sm" onClick={exportWorkspaceData}>
@@ -330,7 +332,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
           <p className="text-[10px] text-[#94A3B8] -mt-2 mb-1">
-            New keys remain in memory for this page session. Older versions may have saved plaintext keys in this browser, snapshots or exported backups. Remove old copies and rotate exposed keys; this update does not revoke them.
+            New keys remain in memory for this page session. Older versions may
+            have saved plaintext keys in this browser, snapshots or exported
+            backups. Remove old copies and rotate exposed keys; this update does
+            not revoke them.
           </p>
           <Input
             label="OpenRouter Key"

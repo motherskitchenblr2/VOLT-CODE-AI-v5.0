@@ -606,7 +606,8 @@ export class InfiniteSessionManager extends EventEmitter {
         transaction.objectStore("snapshots").put(snapshot);
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
-        transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB write aborted"));
+        transaction.onabort = () =>
+          reject(transaction.error ?? new Error("IndexedDB write aborted"));
       });
     } finally {
       db.close();
@@ -743,11 +744,21 @@ export class InfiniteSessionManager extends EventEmitter {
         try {
           const snapshot = await strategy();
           if (snapshot) {
-            const data = { ...snapshot.data, git: { ...snapshot.data.git, token: "" } };
-            const sanitized = { ...snapshot, data, checksum: this.calculateChecksum(JSON.stringify(data)) };
+            const data = {
+              ...snapshot.data,
+              git: { ...snapshot.data.git, token: "" },
+            };
+            const sanitized = {
+              ...snapshot,
+              data,
+              checksum: this.calculateChecksum(JSON.stringify(data)),
+            };
             this.currentSnapshot = sanitized;
             this.snapshotHistory = [sanitized];
-            this.emit("recovered", { source: strategy.name, snapshot: sanitized });
+            this.emit("recovered", {
+              source: strategy.name,
+              snapshot: sanitized,
+            });
             console.log(`[InfiniteSession] Recovered from ${strategy.name}`);
             return true;
           }
@@ -808,13 +819,17 @@ export class InfiniteSessionManager extends EventEmitter {
         const request = transaction.objectStore("snapshots").getAll();
         request.onsuccess = () => {
           const snapshots = request.result as SessionSnapshot[];
-          const valid = snapshots.filter((snapshot) =>
-            snapshot?.data && this.calculateChecksum(JSON.stringify(snapshot.data)) === snapshot.checksum,
+          const valid = snapshots.filter(
+            (snapshot) =>
+              snapshot?.data &&
+              this.calculateChecksum(JSON.stringify(snapshot.data)) ===
+                snapshot.checksum,
           );
           resolve(valid.sort((a, b) => b.timestamp - a.timestamp)[0] ?? null);
         };
         request.onerror = () => reject(request.error);
-        transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB read aborted"));
+        transaction.onabort = () =>
+          reject(transaction.error ?? new Error("IndexedDB read aborted"));
       });
     } finally {
       db.close();
@@ -879,12 +894,21 @@ export class InfiniteSessionManager extends EventEmitter {
 
     const sanitizeSnapshot = (snapshot: SessionSnapshot): SessionSnapshot => {
       if (!snapshot?.data?.git) throw new Error("Invalid session snapshot");
-      const sanitizedData = { ...snapshot.data, git: { ...snapshot.data.git, token: "" } };
-      return { ...snapshot, data: sanitizedData, checksum: this.calculateChecksum(JSON.stringify(sanitizedData)) };
+      const sanitizedData = {
+        ...snapshot.data,
+        git: { ...snapshot.data.git, token: "" },
+      };
+      return {
+        ...snapshot,
+        data: sanitizedData,
+        checksum: this.calculateChecksum(JSON.stringify(sanitizedData)),
+      };
     };
     if (!data.snapshot) throw new Error("Session snapshot is required");
     this.currentSnapshot = sanitizeSnapshot(data.snapshot);
-    this.snapshotHistory = Array.isArray(data.history) ? data.history.map(sanitizeSnapshot) : [this.currentSnapshot];
+    this.snapshotHistory = Array.isArray(data.history)
+      ? data.history.map(sanitizeSnapshot)
+      : [this.currentSnapshot];
     if (data.crdt) {
       this.crdt = SimpleCRDT.fromJSON(data.crdt, "imported");
     }

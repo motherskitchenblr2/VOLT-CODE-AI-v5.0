@@ -76,7 +76,10 @@ export const MeetingView: React.FC<MeetingViewProps> = ({
             onConfirm={() => setGuidanceDismissed(true)}
           />
         )}
-        <p className="vol-t2 text-sm">Meeting minutes are unavailable until they can be generated from a recorded transcript.</p>
+        <p className="vol-t2 text-sm">
+          Meeting minutes are unavailable until they can be generated from a
+          recorded transcript.
+        </p>
       </div>
     </Panel>
   );
