@@ -1662,7 +1662,7 @@ const App: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-md w-full rounded-xl border vol-ring-strong vol-surface p-8"
+            className="welcome-card max-w-md w-full rounded-xl border vol-ring-strong vol-surface p-8"
           >
             <div className="flex items-center gap-3 mb-4">
               <Zap className="w-6 h-6 vol-accent" />
@@ -1703,7 +1703,7 @@ const App: React.FC = () => {
                 ] as const
               ).map(([view, Icon, title, desc]) => (
                 <button
-                  key={view}
+                  key={title}
                   onClick={() => {
                     setActiveTab(view);
                     finishOnboarding();
@@ -1722,7 +1722,7 @@ const App: React.FC = () => {
             </div>
             <button
               onClick={finishOnboarding}
-              className="w-full py-3.5 rounded-xl vol-acc-bg text-black text-xs font-bold cursor-pointer"
+              className="welcome-action w-full py-3.5 rounded-xl text-xs font-bold cursor-pointer"
             >
               GET ME CODING
             </button>
