@@ -83,7 +83,7 @@ export const ProfessionalEditorCanvas: React.FC<
   return (
     <div className="flex flex-col h-full gap-0 vol-surface">
       {/* Line Numbers — hidden on mobile */}
-      <div className="hidden sm:flex flex-col vol-surface border-r vol-line py-4 px-2 select-none overflow-y-auto">
+      <div className="canvas-line-numbers flex-col vol-surface border-r vol-line py-4 px-2 select-none overflow-y-auto">
         {lineNumbers.map((num) => (
           <div
             key={num}
@@ -133,9 +133,10 @@ export const ProfessionalEditorCanvas: React.FC<
         {/* Textarea */}
         <textarea
           ref={textareaRef}
+          aria-label="IDE code editor"
           value={code}
           onChange={(e) => onCodeChange(e.target.value)}
-          className="flex-1 vol-surface vol-t1 font-mono text-sm resize-none outline-none px-4 py-4 relative z-20 overflow-y-auto overflow-x-auto"
+          className="flex-1 min-h-80 vol-surface vol-t1 font-mono text-sm resize-none outline-none px-4 py-4 relative z-20 overflow-y-auto overflow-x-auto"
           style={{
             backgroundAttachment: "local",
             backgroundImage: `linear-gradient(
@@ -154,7 +155,7 @@ export const ProfessionalEditorCanvas: React.FC<
 
       {/* Agent Suggestions Panel — hidden on mobile, sidebar on desktop */}
       {enableAgentSuggestions && (
-        <div className="hidden lg:flex w-96 vol-surface border-l vol-line flex flex-col overflow-hidden flex-shrink-0">
+        <div className="canvas-suggestions w-96 vol-surface border-l vol-line flex-col overflow-hidden flex-shrink-0">
           {/* Suggestions Header */}
           <div className="px-4 py-3 border-b vol-line vol-surface">
             <h3 className="text-sm font-semibold vol-t1 flex items-center gap-2">

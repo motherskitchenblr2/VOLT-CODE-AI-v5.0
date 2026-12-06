@@ -1508,6 +1508,7 @@ const App: React.FC = () => {
           handleLoadIssue={handleLoadIssue}
           fetchGithubData={fetchGithubData}
           githubFiles={githubFiles}
+          onFileSelect={_handleLoadGithubFile}
         />
       );
     if (activeTab === "admin")

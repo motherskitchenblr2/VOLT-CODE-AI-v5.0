@@ -45,7 +45,7 @@ export const IDECanvasView: React.FC<IDECanvasViewProps> = ({
   onDeleteTodo,
 }) => {
   return (
-    <div className="w-full h-full flex flex-col md:flex-row overflow-hidden bg-[#0F172A] pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="w-full min-h-full flex flex-col md:h-full md:flex-row md:overflow-hidden bg-[#0F172A] pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="flex items-center justify-between px-4 py-2 border-b border-[var(--ds-color-border)] shrink-0 bg-[#0F172A]">
           <div className="flex items-center gap-2 text-[11px] font-bold tracking-widest text-[#22C55E]">

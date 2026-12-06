@@ -565,14 +565,13 @@ export class InfiniteSessionManager extends EventEmitter {
     }
   }
 
-  private async persistToIndexedDB(snapshot: SessionSnapshot): Promise<void> {
-    if (typeof indexedDB === "undefined") return;
-
+  private openSnapshotDatabase(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("VoltInfiniteSession", 1);
-
-      request.onupgradeneeded = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
+      // Version 1 could have been created by recovery without any stores.
+      const request = indexedDB.open("VoltInfiniteSession", 2);
+      let blocked = false;
+      request.onupgradeneeded = () => {
+        const db = request.result;
         if (!db.objectStoreNames.contains("snapshots")) {
           db.createObjectStore("snapshots", { keyPath: "id" });
         }
@@ -580,18 +579,37 @@ export class InfiniteSessionManager extends EventEmitter {
           db.createObjectStore("index", { keyPath: "id" });
         }
       };
+      request.onsuccess = () => {
+        const db = request.result;
+        if (blocked) {
+          db.close();
+          return;
+        }
+        db.onversionchange = () => db.close();
+        resolve(db);
+      };
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        blocked = true;
+        reject(new Error("IndexedDB upgrade is blocked by another open tab"));
+      };
+    });
+  }
 
-      request.onsuccess = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
+  private async persistToIndexedDB(snapshot: SessionSnapshot): Promise<void> {
+    if (typeof indexedDB === "undefined") return;
+    const db = await this.openSnapshotDatabase();
+    try {
+      await new Promise<void>((resolve, reject) => {
         const transaction = db.transaction("snapshots", "readwrite");
-        const store = transaction.objectStore("snapshots");
-        store.put(snapshot);
+        transaction.objectStore("snapshots").put(snapshot);
         transaction.oncomplete = () => resolve();
         transaction.onerror = () => reject(transaction.error);
-      };
-
-      request.onerror = () => reject(request.error);
-    });
+        transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB write aborted"));
+      });
+    } finally {
+      db.close();
+    }
   }
 
   private async persistToFileSystem(snapshot: SessionSnapshot): Promise<void> {
@@ -780,24 +798,24 @@ export class InfiniteSessionManager extends EventEmitter {
 
   private async recoverFromIndexedDB(): Promise<SessionSnapshot | null> {
     if (typeof indexedDB === "undefined") return null;
-
-    return new Promise((resolve) => {
-      const request = indexedDB.open("VoltInfiniteSession", 1);
-      request.onsuccess = (event) => {
-        const db = (event.target as IDBOpenDBRequest).result;
+    const db = await this.openSnapshotDatabase();
+    try {
+      return await new Promise<SessionSnapshot | null>((resolve, reject) => {
         const transaction = db.transaction("snapshots", "readonly");
-        const store = transaction.objectStore("snapshots");
-        const getAll = store.getAll();
-        getAll.onsuccess = () => {
-          const snapshots = getAll.result as SessionSnapshot[];
-          if (snapshots.length === 0) return resolve(null);
-          // Get latest by timestamp
-          const latest = snapshots.sort((a, b) => b.timestamp - a.timestamp)[0];
-          resolve(latest);
+        const request = transaction.objectStore("snapshots").getAll();
+        request.onsuccess = () => {
+          const snapshots = request.result as SessionSnapshot[];
+          const valid = snapshots.filter((snapshot) =>
+            snapshot?.data && this.calculateChecksum(JSON.stringify(snapshot.data)) === snapshot.checksum,
+          );
+          resolve(valid.sort((a, b) => b.timestamp - a.timestamp)[0] ?? null);
         };
-      };
-      request.onerror = () => resolve(null);
-    });
+        request.onerror = () => reject(request.error);
+        transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB read aborted"));
+      });
+    } finally {
+      db.close();
+    }
   }
 
   private async recoverFromFileSystem(): Promise<SessionSnapshot | null> {

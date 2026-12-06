@@ -1,4 +1,7 @@
 /* Shared materials for the workspace and existing views. */
+.canvas-line-numbers, .canvas-suggestions { display: none; }
+@media (min-width: 640px) { .canvas-line-numbers { display: flex; } }
+@media (min-width: 1024px) { .canvas-suggestions { display: flex; } }
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
