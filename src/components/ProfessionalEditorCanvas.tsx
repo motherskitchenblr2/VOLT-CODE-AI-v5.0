@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { Lightbulb, Copy, Check } from "lucide-react";
 
 interface AgentSuggestion {
@@ -33,9 +33,8 @@ export const ProfessionalEditorCanvas: React.FC<
   const [copiedSuggestion, setCopiedSuggestion] = useState<number | null>(null);
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
-  // Generate agent suggestions based on code analysis
-  const generateAgentSuggestions = useCallback(async () => {
-    if (!enableAgentSuggestions || !code) return;
+  const localSuggestions = useMemo(() => {
+    if (!enableAgentSuggestions || !code) return [];
 
     const lines = code.split("\n");
     const suggestions: AgentSuggestion[] = [];
@@ -65,12 +64,9 @@ export const ProfessionalEditorCanvas: React.FC<
       }
     });
 
-    // Update parent with suggestions
+    return suggestions;
   }, [code, enableAgentSuggestions]);
-
-  useEffect(() => {
-    generateAgentSuggestions();
-  }, [code, enableAgentSuggestions, generateAgentSuggestions]);
+  const visibleSuggestions = [...agentSuggestions, ...localSuggestions];
 
   const handleCopySuggestion = (idx: number, suggestion: string) => {
     navigator.clipboard.writeText(suggestion);
@@ -160,18 +156,18 @@ export const ProfessionalEditorCanvas: React.FC<
           <div className="px-4 py-3 border-b vol-line vol-surface">
             <h3 className="text-sm font-semibold vol-t1 flex items-center gap-2">
               <Lightbulb className="w-4 h-4 text-blue-500" />
-              AI Agent Suggestions
+              Suggestions and local checks
             </h3>
             <p className="text-xs vol-t2 mt-1">
-              {agentSuggestions.length} active suggestions
+              {visibleSuggestions.length} active suggestions
             </p>
           </div>
 
           {/* Suggestions List */}
           <div className="flex-1 overflow-y-auto">
-            {agentSuggestions.length > 0 ? (
+            {visibleSuggestions.length > 0 ? (
               <div className="space-y-2 p-3">
-                {agentSuggestions.map((suggestion, idx) => (
+                {visibleSuggestions.map((suggestion, idx) => (
                   <div
                     key={idx}
                     className="p-3 vol-surface border vol-line rounded-lg hover:vol-line transition-colors"

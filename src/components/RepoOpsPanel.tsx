@@ -1031,9 +1031,7 @@ export const RepoOpsPanel: React.FC<RepoOpsPanelProps> = ({ addLog }) => {
   const [branch, setBranch] = useState(
     () => localStorage.getItem("volt_github_branch") || "main",
   );
-  const [token, setToken] = useState(
-    () => localStorage.getItem("volt_github_token") || "",
-  );
+  const [token, setToken] = useState("");
   const [showConfig, setShowConfig] = useState(false);
 
   const [role, setRole] = useState<UserRole>("owner");
@@ -1252,8 +1250,7 @@ export const RepoOpsPanel: React.FC<RepoOpsPanelProps> = ({ addLog }) => {
             onClick={() => {
               localStorage.setItem("volt_github_repo", `${owner}/${repo}`);
               localStorage.setItem("volt_github_branch", branch);
-              localStorage.setItem("volt_github_token", token);
-              note("Repo config saved");
+              note("Repository and branch saved; token remains in memory only");
             }}
             className={BTN_PRIMARY}
           >

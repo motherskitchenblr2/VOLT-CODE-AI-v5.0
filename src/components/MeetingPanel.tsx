@@ -46,7 +46,7 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
   const syncMeeting = useCallback(
     (id: string) => {
       const synced = communicationService.getMeeting(id);
-      if (synced) setMeeting(synced);
+      if (synced) setMeeting({ ...synced });
     },
     [communicationService],
   );
@@ -67,19 +67,9 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
       "system",
     );
 
-    communicationService.addMessage(
-      newMeeting.id,
-      bossAgent.id,
-      bossAgent.name,
-      language === "en"
-        ? "Good day, team. Let's collaborate on today's challenges."
-        : "नमस्ते, टीम। आइए आज की चुनौतियों पर सहयोग करें।",
-      language,
-      "text",
-    );
 
     const synced = communicationService.getMeeting(newMeeting.id);
-    if (synced) setMeeting(synced);
+    if (synced) setMeeting({ ...synced });
   }, []);
 
   const handleSendMessage = async (content: string) => {
@@ -87,12 +77,13 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
 
     communicationService.addMessage(
       meeting.id,
-      selectedAgent,
-      meeting.agents.find((a) => a.id === selectedAgent)?.name || "Unknown",
+      "human",
+      "You",
       content,
       language,
       "text",
     );
+    syncMeeting(meeting.id);
   };
 
   const handleAudioRecorded = async (audioBlob: Blob, transcript?: string) => {
@@ -147,37 +138,6 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
       "system",
       "System",
       `${translate("task_approved", language)}: ${updatedTask.title}`,
-      language,
-      "system",
-    );
-  };
-
-  const handleExecuteTask = (taskId: string) => {
-    if (!meeting) return;
-
-    const task = meeting.tasks.find((t) => t.id === taskId);
-    if (!task || !task.bossApproved) {
-      alert(
-        language === "en"
-          ? "Task must be approved by Boss first"
-          : "कार्य को पहले बॉस द्वारा मंजूरी दी जानी चाहिए",
-      );
-      return;
-    }
-
-    const updatedTask = communicationService.updateTaskStatus(
-      meeting.id,
-      taskId,
-      "in-progress",
-    );
-
-    syncMeeting(meeting.id);
-
-    communicationService.addMessage(
-      meeting.id,
-      "system",
-      "System",
-      `${translate("task_executing", language)}: ${updatedTask.title}`,
       language,
       "system",
     );
@@ -354,6 +314,8 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
         )}
       </AnimatePresence>
 
+      <p className="vol-t2 text-sm mb-4">Messages are recorded locally for this open meeting. Agent replies and task execution are not connected.</p>
+
       {/* Main Layout — single column on mobile, 3-column on desktop */}
       <div className="grid gap-4 sm:grid-cols-3 lg:gap-6">
         {/* Left: Chat (full width on mobile, 2/3 on desktop) */}
@@ -417,7 +379,8 @@ export const MeetingPanel: React.FC<MeetingPanelProps> = ({ onClose }) => {
                 .map((task) => (
                   <button
                     key={task.id}
-                    onClick={() => handleExecuteTask(task.id)}
+                    disabled
+                    title="Task execution requires a connected runtime"
                     className="icon-btn sm:px-4 sm:py-1.5 bg-[var(--color-success)] text-black hover:bg-[var(--color-success)]/80 font-semibold"
                   >
                     {language === "en" ? "Execute" : "निष्पादित करें"}

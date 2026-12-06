@@ -95,18 +95,10 @@ export function VoltProvider({ children }: { children: ReactNode }) {
   const [selectedModel, setSelectedModel] =
     useState<ModelConfig>(DEFAULT_MODEL);
 
-  const [openrouterKey, setOpenrouterKey] = useState(
-    localStorage.getItem("volt_openrouter_key") || "",
-  );
-  const [groqKey, setGroqKey] = useState(
-    localStorage.getItem("volt_groq_key") || "",
-  );
-  const [nvidiaKey, setNvidiaKey] = useState(
-    localStorage.getItem("volt_nvidia_key") || "",
-  );
-  const [huggingfaceKey, setHuggingfaceKey] = useState(
-    localStorage.getItem("volt_huggingface_key") || "",
-  );
+  const [openrouterKey, setOpenrouterKey] = useState("");
+  const [groqKey, setGroqKey] = useState("");
+  const [nvidiaKey, setNvidiaKey] = useState("");
+  const [huggingfaceKey, setHuggingfaceKey] = useState("");
 
   const [activeTab, setActiveTab] = useState("editor");
 

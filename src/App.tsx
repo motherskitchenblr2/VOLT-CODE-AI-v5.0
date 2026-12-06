@@ -7,6 +7,7 @@ import React, { useState, useCallback, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
 import { classifyTask, smartRoute } from "./lib/smartRouter";
 import { detectLanguage } from "./lib/detectLanguage";
+import { collectWorkspaceBackup, parseWorkspaceBackup } from "./lib/workspaceBackup";
 import { useApiGateway } from "./hooks/useApiGateway";
 import { Sparkles, Zap, Bot, GitBranch, Users } from "lucide-react";
 import "highlight.js/styles/atom-one-dark.css";
@@ -407,49 +408,8 @@ const App: React.FC = () => {
   } = useApiGateway();
   const [lastCheckpointId, setLastCheckpointId] = useState<string | null>(null);
   const [splitView, setSplitView] = useState(false);
-  const [vaultStored, setVaultStored] = useState(false);
-  const [vaultSyncState, setVaultSyncState] = useState<
-    "idle" | "saving" | "saved" | "error"
-  >("idle");
-
-  const fetchVaultStatus = useCallback(async () => {
-    // # ponytail: no backend DB in SPA; vault status derived from localStorage presence
-    setVaultStored(
-      Boolean(
-        localStorage.getItem("volt_groqKey") ||
-        localStorage.getItem("volt_openrouterKey") ||
-        localStorage.getItem("volt_nvidiaKey") ||
-        localStorage.getItem("volt_huggingfaceKey"),
-      ),
-    );
-  }, []);
-
-  useEffect(() => {
-    fetchVaultStatus();
-  }, [fetchVaultStatus]);
-
-  useEffect(() => {
-    const hasAnyKey = groqKey || openrouterKey || nvidiaKey || huggingfaceKey;
-    if (!hasAnyKey) return;
-    setVaultSyncState("saving");
-    const timer = setTimeout(() => {
-      // # ponytail: no backend DB in SPA; keys persisted to localStorage only
-      localStorage.setItem("volt_groqKey", groqKey);
-      localStorage.setItem("volt_openrouterKey", openrouterKey);
-      localStorage.setItem("volt_nvidiaKey", nvidiaKey);
-      localStorage.setItem("volt_huggingfaceKey", huggingfaceKey);
-      setVaultSyncState("saved");
-      fetchVaultStatus();
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [
-    groqKey,
-    openrouterKey,
-    nvidiaKey,
-    huggingfaceKey,
-    username,
-    fetchVaultStatus,
-  ]);
+  const vaultStored = false;
+  const vaultSyncState = "idle" as const;
 
   const [showLangAlert, setShowLangAlert] = useState(false);
   const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
@@ -499,9 +459,7 @@ const App: React.FC = () => {
   const [repoBranch, setRepoBranch] = useState(
     localStorage.getItem("volt_github_branch") || "main",
   );
-  const [githubToken, setGithubToken] = useState(
-    localStorage.getItem("volt_github_token") || "",
-  );
+  const [githubToken, setGithubToken] = useState("");
   const [githubFiles, setGithubFiles] = useState<
     { path: string; type: string; sha: string }[]
   >([]);
@@ -1245,13 +1203,9 @@ const App: React.FC = () => {
   };
 
   const exportWorkspaceData = () => {
-    const data: Record<string, string | null> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key) data[key] = localStorage.getItem(key);
-    }
+    const data = collectWorkspaceBackup(localStorage);
     const blob = new Blob(
-      [JSON.stringify({ source: "volt-workspace-backup", data }, null, 2)],
+      [JSON.stringify({ source: "volt-workspace-backup", version: 2, data }, null, 2)],
       { type: "application/json" },
     );
     const url = URL.createObjectURL(blob);
@@ -1267,17 +1221,7 @@ const App: React.FC = () => {
     file
       .text()
       .then((raw) => {
-        const parsed: unknown = JSON.parse(raw);
-        const data =
-          parsed &&
-          typeof parsed === "object" &&
-          typeof (parsed as { data?: unknown }).data === "object"
-            ? (parsed as { data: Record<string, unknown> }).data
-            : (parsed as Record<string, unknown> | null);
-        if (!data || typeof data !== "object") {
-          addLog("[BACKUP] Invalid backup file.", "error");
-          return;
-        }
+        const data = parseWorkspaceBackup(raw);
         let count = 0;
         for (const [key, value] of Object.entries(data)) {
           if (typeof value === "string") {

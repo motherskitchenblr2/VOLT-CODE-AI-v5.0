@@ -235,8 +235,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Workspace Backup
           </div>
           <p className="text-[10px] text-[#94A3B8] mb-4">
-            Export or restore all sessions, todos, repo links and keys as a
-            single JSON file. Keep it safe — it contains your API keys.
+            Export selected sessions, checkpoints, preferences and repository links. Saved code can contain secrets; review the file before sharing. Other workspace data is not included.
           </p>
           <div className="flex gap-3">
             <Button variant="ghost" size="sm" onClick={exportWorkspaceData}>
@@ -331,15 +330,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
           <p className="text-[10px] text-[#94A3B8] -mt-2 mb-1">
-            Keys are stored in this browser&apos;s local storage, not an
-            encrypted vault. Avoid using shared devices.
+            New keys remain in memory for this page session. Older versions may have saved plaintext keys in this browser, snapshots or exported backups. Remove old copies and rotate exposed keys; this update does not revoke them.
           </p>
           <Input
             label="OpenRouter Key"
             value={openrouterKey}
             onChange={(e) => {
               setOpenrouterKey(e.target.value);
-              localStorage.setItem("volt_openrouter_key", e.target.value);
             }}
             placeholder="sk-or-..."
             type="password"
@@ -349,7 +346,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={groqKey}
             onChange={(e) => {
               setGroqKey(e.target.value);
-              localStorage.setItem("volt_groq_key", e.target.value);
             }}
             placeholder="gsk_..."
             type="password"
@@ -359,7 +355,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={nvidiaKey}
             onChange={(e) => {
               setNvidiaKey(e.target.value);
-              localStorage.setItem("volt_nvidia_key", e.target.value);
             }}
             placeholder="nvapi-..."
             type="password"
@@ -369,7 +364,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             value={huggingfaceKey}
             onChange={(e) => {
               setHuggingfaceKey(e.target.value);
-              localStorage.setItem("volt_huggingface_key", e.target.value);
             }}
             placeholder="hf_..."
             type="password"
