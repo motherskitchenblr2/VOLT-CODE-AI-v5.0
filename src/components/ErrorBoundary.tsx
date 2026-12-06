@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import { AlertTriangle, RefreshCw, Download } from "lucide-react";
+import { collectWorkspaceBackup } from "../lib/workspaceBackup";
 
 interface Props {
   children: React.ReactNode;
@@ -28,13 +29,8 @@ export class ErrorBoundary extends Component<Props, State> {
     // ponytail: console only — send to observability when it matters
   }
 
-  /** Dump every volt_* session key so a crash can't destroy work. */
   exportBackup = () => {
-    const data: Record<string, string | null> = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key) data[key] = localStorage.getItem(key);
-    }
+    const data = collectWorkspaceBackup(localStorage);
     const blob = new Blob(
       [JSON.stringify({ source: "volt-crash-recovery", data }, null, 2)],
       {
@@ -60,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
           </h1>
           <p className="vol-t2 text-xs mb-1">
             The interface hit an unexpected error. Your sessions are still
-            stored locally.
+            stored locally. The backup includes selected sessions, checkpoints and preferences; saved code may contain secrets.
           </p>
           <p className="text-red-400/80 text-[10px] font-mono mb-6 break-all">
             {this.state.message}

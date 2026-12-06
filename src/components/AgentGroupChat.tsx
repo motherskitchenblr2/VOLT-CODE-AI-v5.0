@@ -116,10 +116,10 @@ export const AgentGroupChat: React.FC<AgentGroupChatProps> = ({
                 <div
                   className={`flex-1 ${isSystem ? "max-w-full" : "max-w-xs lg:max-w-md"}`}
                 >
-                  {!isSystem && sender && (
+                  {!isSystem && (
                     <p className="text-xs font-bold mb-1">
-                      <span style={{ color: sender.color }}>{sender.name}</span>
-                      <span className="vol-t2 ml-2">{sender.role}</span>
+                      <span style={sender ? { color: sender.color } : undefined}>{sender?.name ?? message.senderName}</span>
+                      {sender && <span className="vol-t2 ml-2">{sender.role}</span>}
                     </p>
                   )}
 
@@ -186,6 +186,7 @@ export const AgentGroupChat: React.FC<AgentGroupChatProps> = ({
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
                 handleSendMessage();
               }

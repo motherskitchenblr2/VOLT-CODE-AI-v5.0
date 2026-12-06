@@ -486,6 +486,7 @@ export class InfiniteSessionManager extends EventEmitter {
   // ============================================================================
 
   private createSnapshot(data: SessionData): SessionSnapshot {
+    data = { ...data, git: { ...data.git, token: "" } };
     const json = JSON.stringify(data);
     const checksum = this.calculateChecksum(json);
 
@@ -742,9 +743,11 @@ export class InfiniteSessionManager extends EventEmitter {
         try {
           const snapshot = await strategy();
           if (snapshot) {
-            this.currentSnapshot = snapshot;
-            this.snapshotHistory = [snapshot];
-            this.emit("recovered", { source: strategy.name, snapshot });
+            const data = { ...snapshot.data, git: { ...snapshot.data.git, token: "" } };
+            const sanitized = { ...snapshot, data, checksum: this.calculateChecksum(JSON.stringify(data)) };
+            this.currentSnapshot = sanitized;
+            this.snapshotHistory = [sanitized];
+            this.emit("recovered", { source: strategy.name, snapshot: sanitized });
             console.log(`[InfiniteSession] Recovered from ${strategy.name}`);
             return true;
           }
@@ -874,12 +877,14 @@ export class InfiniteSessionManager extends EventEmitter {
   async importSession(json: string): Promise<void> {
     const data = JSON.parse(json);
 
-    if (data.snapshot) {
-      this.currentSnapshot = data.snapshot;
-    }
-    if (data.history) {
-      this.snapshotHistory = data.history;
-    }
+    const sanitizeSnapshot = (snapshot: SessionSnapshot): SessionSnapshot => {
+      if (!snapshot?.data?.git) throw new Error("Invalid session snapshot");
+      const sanitizedData = { ...snapshot.data, git: { ...snapshot.data.git, token: "" } };
+      return { ...snapshot, data: sanitizedData, checksum: this.calculateChecksum(JSON.stringify(sanitizedData)) };
+    };
+    if (!data.snapshot) throw new Error("Session snapshot is required");
+    this.currentSnapshot = sanitizeSnapshot(data.snapshot);
+    this.snapshotHistory = Array.isArray(data.history) ? data.history.map(sanitizeSnapshot) : [this.currentSnapshot];
     if (data.crdt) {
       this.crdt = SimpleCRDT.fromJSON(data.crdt, "imported");
     }

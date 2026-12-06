@@ -152,7 +152,6 @@ export const GitHubView: React.FC<GitHubViewProps> = ({
                 value={githubToken}
                 onChange={(e) => {
                   setGithubToken(e.target.value);
-                  localStorage.setItem("volt_github_token", e.target.value);
                 }}
                 placeholder="ghp_..."
               />

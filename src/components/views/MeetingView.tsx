@@ -11,7 +11,6 @@
 import React from "react";
 import { MeetingPanel } from "../MeetingPanel";
 import { BossGuidancePanel } from "../BossGuidancePanel";
-import { MeetingMinutesDisplay } from "../MeetingMinutesDisplay";
 import { Panel } from "../ui/Panel";
 
 interface MeetingViewProps {
@@ -38,41 +37,6 @@ export const MeetingView: React.FC<MeetingViewProps> = ({
     ? agentNames
     : ["Security", "QA", "UI", "Architect"];
   const score = consensusScore ?? 0;
-  const minutes = {
-    id: `mtg-${score}`,
-    title: "Agent Swarm Sync",
-    date: new Date(),
-    participants,
-    agenda: ["Review latest analysis", "Approve fixes"],
-    decisions: participants.map((name, i) => ({
-      id: `d-${i}`,
-      title: `${name} verdict`,
-      description:
-        agentBreakdown[name] !== undefined
-          ? `Score ${agentBreakdown[name]}/100`
-          : "Awaiting run",
-      votes: [
-        {
-          agent: "Triage",
-          vote: (agentBreakdown[name] ?? 0) >= 70 ? "yes" : "no",
-        } as const,
-      ],
-      bossApproval: Boolean(consensusPassed),
-      timestamp: new Date(),
-    })),
-    actionItems: participants.map((name, i) => ({
-      id: `a-${i}`,
-      description: `Apply fixes approved by ${name}`,
-      assignedTo: name,
-      dueDate: new Date(),
-      status: "pending" as "pending" | "in-progress" | "completed",
-      priority: "medium" as const,
-    })),
-    notes:
-      (Array.isArray(consensusFeedback)
-        ? consensusFeedback.join(" ")
-        : consensusFeedback) || "No consensus feedback yet — run an analysis.",
-  };
   const guidance =
     !consensusPassed && score > 0
       ? {
@@ -112,7 +76,7 @@ export const MeetingView: React.FC<MeetingViewProps> = ({
             onConfirm={() => setGuidanceDismissed(true)}
           />
         )}
-        <MeetingMinutesDisplay meeting={minutes} />
+        <p className="vol-t2 text-sm">Meeting minutes are unavailable until they can be generated from a recorded transcript.</p>
       </div>
     </Panel>
   );
