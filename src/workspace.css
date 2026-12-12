@@ -427,7 +427,9 @@ body {
   display: flex;
   flex-direction: column;
   max-width: none;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
   background: var(--workspace-well);
 }
 .editor-workbench--focused .editor-intro {

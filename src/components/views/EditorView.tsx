@@ -235,7 +235,9 @@ export const EditorView: React.FC<EditorViewProps> = ({
         : "bg-[var(--color-destructive)]";
 
   return (
-    <div className={`editor-workbench${isFullscreen ? " editor-workbench--focused" : ""}`}>
+    <div
+      className={`editor-workbench${isFullscreen ? " editor-workbench--focused" : ""}`}
+    >
       <div className="editor-intro">
         <div>
           <span className="editor-eyebrow">
@@ -266,7 +268,10 @@ export const EditorView: React.FC<EditorViewProps> = ({
               VOLT EDITOR
             </span>
             <span className="px-2 py-0.5 bg-[var(--color-muted)] border border-[var(--color-border)] rounded-full text-[10px] font-semibold text-[var(--color-accent)] shrink-0 whitespace-nowrap">
-              {(language === "auto" ? detectedLanguage : language).toUpperCase()}
+              {(language === "auto"
+                ? detectedLanguage
+                : language
+              ).toUpperCase()}
             </span>
           </div>
         </div>
@@ -389,14 +394,21 @@ export const EditorView: React.FC<EditorViewProps> = ({
             className="flex items-center gap-1 px-2 py-1 rounded-full bg-[var(--color-muted)] border border-[var(--color-border)] text-[var(--color-foreground)] text-[10px] font-bold whitespace-nowrap shrink-0"
             aria-label="Configure language"
           >
-            Language: {language === "auto" ? `Auto (${detectedLanguage})` : language}
+            Language:{" "}
+            {language === "auto" ? `Auto (${detectedLanguage})` : language}
           </button>
         </div>
 
         <div className="editor-input-area">
-          <div ref={gutterRef} className="editor-line-gutter" aria-hidden="true">
+          <div
+            ref={gutterRef}
+            className="editor-line-gutter"
+            aria-hidden="true"
+          >
             <div className="editor-line-numbers">
-              {code.split("\n").map((_, i) => <div key={i}>{i + 1}</div>)}
+              {code.split("\n").map((_, i) => (
+                <div key={i}>{i + 1}</div>
+              ))}
             </div>
           </div>
           <textarea
@@ -404,7 +416,8 @@ export const EditorView: React.FC<EditorViewProps> = ({
             value={code}
             onChange={(e) => handleCodeChange(e.target.value)}
             onScroll={(e) => {
-              if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+              if (gutterRef.current)
+                gutterRef.current.scrollTop = e.currentTarget.scrollTop;
             }}
             spellCheck={false}
             autoCapitalize="off"
@@ -965,7 +978,11 @@ const AgentPanel: React.FC<AgentPanelProps> = ({
                     value={bossInput}
                     onChange={(e) => setBossInput(e.target.value)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
+                      if (
+                        e.key === "Enter" &&
+                        (e.nativeEvent.isComposing || e.keyCode === 229)
+                      )
+                        e.preventDefault();
                     }}
                     disabled={isBossLoading}
                     placeholder={

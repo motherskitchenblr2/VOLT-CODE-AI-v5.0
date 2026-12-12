@@ -298,13 +298,21 @@ describe("App component (App.tsx)", () => {
 
     const editor = await view.findByRole("textbox", { name: "Code editor" });
     fireEvent.change(editor, { target: { value: 'const markup = "<br>";' } });
-    expect((editor as HTMLTextAreaElement).value).toBe('const markup = "<br>";');
+    expect((editor as HTMLTextAreaElement).value).toBe(
+      'const markup = "<br>";',
+    );
 
     fireEvent.click(view.getByRole("button", { name: "Open configuration" }));
-    fireEvent.change(view.getByLabelText("Editor language"), { target: { value: "auto" } });
+    fireEvent.change(view.getByLabelText("Editor language"), {
+      target: { value: "auto" },
+    });
     fireEvent.click(view.getByRole("button", { name: "Close config" }));
-    fireEvent.change(editor, { target: { value: 'def hello():\n    print("hi")' } });
-    expect(view.getByRole("button", { name: "Configure language" }).textContent).toContain("Auto (python)");
+    fireEvent.change(editor, {
+      target: { value: 'def hello():\n    print("hi")' },
+    });
+    expect(
+      view.getByRole("button", { name: "Configure language" }).textContent,
+    ).toContain("Auto (python)");
 
     fireEvent.click(view.getByRole("button", { name: "Enter focus mode" }));
     expect(view.getByRole("button", { name: "Exit focus mode" })).toBeTruthy();
