@@ -287,6 +287,31 @@ describe("App component (App.tsx)", () => {
     expect(textareas.length).toBeGreaterThanOrEqual(0);
   });
 
+  it("preserves code and keeps auto language detection enabled", async () => {
+    localStorage.setItem("volt_onboarded", "1");
+    const { default: App } = await import("../App");
+    const view = render(
+      <VoltProvider>
+        <App />
+      </VoltProvider>,
+    );
+
+    const editor = await view.findByRole("textbox", { name: "Code editor" });
+    fireEvent.change(editor, { target: { value: 'const markup = "<br>";' } });
+    expect((editor as HTMLTextAreaElement).value).toBe('const markup = "<br>";');
+
+    fireEvent.click(view.getByRole("button", { name: "Open configuration" }));
+    fireEvent.change(view.getByLabelText("Editor language"), { target: { value: "auto" } });
+    fireEvent.click(view.getByRole("button", { name: "Close config" }));
+    fireEvent.change(editor, { target: { value: 'def hello():\n    print("hi")' } });
+    expect(view.getByRole("button", { name: "Configure language" }).textContent).toContain("Auto (python)");
+
+    fireEvent.click(view.getByRole("button", { name: "Enter focus mode" }));
+    expect(view.getByRole("button", { name: "Exit focus mode" })).toBeTruthy();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(view.getByRole("button", { name: "Enter focus mode" })).toBeTruthy();
+  });
+
   it("sendAgentMessage passes customPrompt in the fetch body", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

@@ -10,7 +10,7 @@
  * - Collapsible header with only essential info
  * - Safe-area aware, 100dvh canvas
  */
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   Zap,
   Bot,
@@ -26,7 +26,6 @@ import {
 import { useVolt } from "../../context/VoltContext";
 import { Card } from "../ui/Card";
 import { AnimatePresence, motion } from "framer-motion";
-import { detectLanguage } from "../../lib/detectLanguage";
 
 const pluginOptions = [
   "Test Runner",
@@ -103,11 +102,7 @@ interface EditorViewProps {
 }
 
 export const EditorView: React.FC<EditorViewProps> = ({
-  splitView,
-  setSplitView,
   isAnalyzing,
-  showAgentChat,
-  setShowAgentChat,
   bossInput,
   setBossInput,
   isBossLoading,
@@ -132,7 +127,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
     language,
     setLanguage,
     detectedLanguage,
-    setDetectedLanguage,
     selectedModel,
     setSelectedModel,
     selectedPlugin,
@@ -191,7 +185,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
   const [showAgentPanel, setShowAgentPanel] = useState(false);
   const [showTokenPanel, setShowTokenPanel] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const gutterRef = useRef<HTMLDivElement>(null);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -218,6 +212,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         setShowConfigSheet(false);
         setShowAgentPanel(false);
         setShowTokenPanel(false);
+        setIsFullscreen(false);
         // Also close Command Palette
         window.dispatchEvent(new CustomEvent("volt:command-palette:close"));
       }
@@ -225,18 +220,6 @@ export const EditorView: React.FC<EditorViewProps> = ({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [analyzeCode, applyAllFixes]);
-
-  // Auto-resize textarea
-  const adjustTextareaHeight = useCallback(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = "auto";
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
-    }
-  }, []);
-
-  useEffect(() => {
-    adjustTextareaHeight();
-  }, [code, adjustTextareaHeight]);
 
   const sentinelBg =
     sentinelLevel === "green"
@@ -252,7 +235,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
         : "bg-[var(--color-destructive)]";
 
   return (
-    <div className="editor-workbench">
+    <div className={`editor-workbench${isFullscreen ? " editor-workbench--focused" : ""}`}>
       <div className="editor-intro">
         <div>
           <span className="editor-eyebrow">
@@ -283,7 +266,7 @@ export const EditorView: React.FC<EditorViewProps> = ({
               VOLT EDITOR
             </span>
             <span className="px-2 py-0.5 bg-[var(--color-muted)] border border-[var(--color-border)] rounded-full text-[10px] font-semibold text-[var(--color-accent)] shrink-0 whitespace-nowrap">
-              {detectedLanguage.toUpperCase()}
+              {(language === "auto" ? detectedLanguage : language).toUpperCase()}
             </span>
           </div>
         </div>
@@ -335,19 +318,18 @@ export const EditorView: React.FC<EditorViewProps> = ({
           {/* Agent Chat */}
           <button
             onClick={() => setShowAgentPanel(true)}
-            className={`icon-btn ${showAgentChat ? "bg-[var(--color-accent-soft)]" : ""}`}
-            aria-label={showAgentChat ? "Close agent chat" : "Open agent chat"}
+            className="icon-btn"
+            aria-label="Open agent chat"
           >
-            <Bot
-              className={`w-4 h-4 ${showAgentChat ? "text-[var(--color-accent)]" : "text-[var(--color-muted-foreground)]"}`}
-            />
+            <Bot className="w-4 h-4 text-[var(--color-muted-foreground)]" />
           </button>
 
           {/* Fullscreen Toggle */}
           <button
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="icon-btn"
-            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+            aria-label={isFullscreen ? "Exit focus mode" : "Enter focus mode"}
+            aria-pressed={isFullscreen}
           >
             {isFullscreen ? (
               <Minimize2 className="w-4 h-4" />
@@ -403,77 +385,34 @@ export const EditorView: React.FC<EditorViewProps> = ({
             Mode
           </button>
           <button
-            onClick={() =>
-              setLanguage(
-                language === "javascript" ? "typescript" : "javascript",
-              )
-            }
+            onClick={() => setShowConfigSheet(true)}
             className="flex items-center gap-1 px-2 py-1 rounded-full bg-[var(--color-muted)] border border-[var(--color-border)] text-[var(--color-foreground)] text-[10px] font-bold whitespace-nowrap shrink-0"
-            aria-label="Language"
+            aria-label="Configure language"
           >
-            <span className="w-3.5 h-3.5" />
-            JS
-          </button>
-          <button
-            onClick={() =>
-              setAgentMode(agentMode === "manual" ? "assist" : "manual")
-            }
-            className="flex items-center gap-1 px-2 py-1 rounded-full bg-[var(--color-muted)] border border-[var(--color-border)] text-[var(--color-foreground)] text-[10px] font-bold whitespace-nowrap shrink-0"
-            aria-label="Operation Mode"
-          >
-            <span className="w-3.5 h-3.5" />
-            {agentMode === "manual" ? "Auto" : "Manual"}
+            Language: {language === "auto" ? `Auto (${detectedLanguage})` : language}
           </button>
         </div>
 
-        {/* Editor textarea - full viewport with language sync */}
-        <div className="flex-1 w-full flex flex-col touch-pan-y overscroll-contain min-h-[350px] relative">
-          {/* Line number gutter - all screen sizes */}
-          <div className="absolute left-0 top-0 bottom-0 w-8 border-r border-[var(--color-border)] bg-[var(--color-background)]/50 select-none pointer-events-none z-10">
-            <div
-              className="font-mono text-xs text-[var(--color-muted-foreground)] select-none"
-              style={{
-                lineHeight: "1.6",
-                paddingTop: "1rem",
-                paddingBottom: "1.5rem",
-              }}
-            >
-              {code.split("\n").map((_, i) => (
-                <div
-                  key={i}
-                  className="h-[1.6rem] flex items-center justify-end pr-2 text-[11px] text-[var(--color-muted-foreground)]/60"
-                >
-                  {i + 1}
-                </div>
-              ))}
+        <div className="editor-input-area">
+          <div ref={gutterRef} className="editor-line-gutter" aria-hidden="true">
+            <div className="editor-line-numbers">
+              {code.split("\n").map((_, i) => <div key={i}>{i + 1}</div>)}
             </div>
           </div>
-
-          {/* Editor textarea - full viewport with language sync */}
-          <div className="flex-1 w-full flex flex-col touch-pan-y overscroll-contain min-h-[350px] pl-8">
-            <textarea
-              ref={textareaRef}
-              aria-label="Code editor"
-              value={code}
-              onChange={(e) => {
-                handleCodeChange(e.target.value);
-                // Sync detected language on change
-                const detected = detectLanguage(e.target.value);
-                setDetectedLanguage(detected);
-                if (language === "auto") setLanguage(detected);
-              }}
-              spellCheck={false}
-              className="flex-1 w-full border-none bg-[var(--color-card)] text-[var(--color-foreground)] font-mono text-[14px] resize-none outline-none focus-visible:ring-0 p-4 md:p-6 leading-relaxed placeholder-[var(--color-muted-foreground)] touch-pan-y overscroll-contain"
-              style={{
-                lineHeight: "1.6",
-                letterSpacing: "0.3px",
-                tabSize: 2,
-                backgroundAttachment: "local",
-                WebkitOverflowScrolling: "touch",
-              }}
-              placeholder="// Start coding... Press ⌘+Enter to analyze, ⌘+/ for config"
-            />
-          </div>
+          <textarea
+            aria-label="Code editor"
+            value={code}
+            onChange={(e) => handleCodeChange(e.target.value)}
+            onScroll={(e) => {
+              if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop;
+            }}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoCorrect="off"
+            wrap="off"
+            className="editor-code-input"
+            placeholder="// Start coding..."
+          />
         </div>
 
         {/* Sentinel inline findings (bottom overlay when issues exist) */}
@@ -526,18 +465,12 @@ export const EditorView: React.FC<EditorViewProps> = ({
             {/* AGENT CHAT Button */}
             <motion.button
               onClick={() => setShowAgentPanel(true)}
-              className={`flex-1 md:w-auto btn-secondary btn-lg flex items-center justify-center gap-2 shadow-[var(--shadow-glow)] ${showAgentChat ? "bg-[var(--color-accent-soft)]" : ""}`}
+              className="flex-1 md:w-auto btn-secondary btn-lg flex items-center justify-center gap-2 shadow-[var(--shadow-glow)]"
               whileTap={{ scale: 0.96 }}
-              aria-label={
-                showAgentChat ? "Close agent chat" : "Open agent chat"
-              }
+              aria-label="Open agent chat"
             >
-              <Bot
-                className={`w-5 h-5 ${showAgentChat ? "text-[var(--color-accent)]" : "text-[var(--color-muted-foreground)]"}`}
-              />
-              <span className="hidden sm:inline">
-                {showAgentChat ? "CLOSE CHAT" : "AGENT CHAT"}
-              </span>
+              <Bot className="w-5 h-5 text-[var(--color-muted-foreground)]" />
+              <span className="hidden sm:inline">AGENT CHAT</span>
               <span className="sm:hidden">Agent chat</span>
             </motion.button>
           </div>
@@ -576,17 +509,13 @@ export const EditorView: React.FC<EditorViewProps> = ({
         language={language}
         setLanguage={setLanguage}
         detectedLanguage={detectedLanguage}
-        setDetectedLanguage={setDetectedLanguage}
         languages={languages}
         addLog={addLog}
-        splitView={splitView}
-        setSplitView={setSplitView}
         _isAnalyzing={isAnalyzing}
         showTokenUsage={showTokenUsage}
         tokensUsed={tokensUsed}
         promptTokens={promptTokens}
         completionTokens={completionTokens}
-        _setShowAgentChat={setShowAgentChat}
       />
 
       {/* ── Agent Chat Slide-over Panel ── */}
@@ -622,7 +551,7 @@ const ConfigSelect: React.FC<{
   onChange: (v: string) => void;
   disabled?: boolean;
 }> = ({ label, value, options, optionLabels, onChange, disabled }) => (
-  <div className="flex flex-col gap-1">
+  <label className="flex flex-col gap-1">
     <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted-foreground)]">
       {label}
     </span>
@@ -650,7 +579,7 @@ const ConfigSelect: React.FC<{
             </option>
           ))}
     </select>
-  </div>
+  </label>
 );
 
 /* ────────────────────────────────────────
@@ -673,17 +602,13 @@ interface ConfigSheetProps {
   language: string;
   setLanguage: (v: string) => void;
   detectedLanguage: string;
-  setDetectedLanguage: (v: string) => void;
   languages: { value: string; label: string }[];
   addLog: (msg: string, level?: "info" | "success" | "error" | "warn") => void;
-  splitView: boolean;
-  setSplitView: (v: boolean) => void;
   _isAnalyzing: boolean;
   showTokenUsage: boolean;
   tokensUsed: number;
   promptTokens: number;
   completionTokens: number;
-  _setShowAgentChat: (v: boolean) => void;
 }
 
 const ConfigSheet: React.FC<ConfigSheetProps> = ({
@@ -702,11 +627,8 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
   language,
   setLanguage,
   detectedLanguage,
-  setDetectedLanguage,
   languages,
   addLog,
-  splitView,
-  setSplitView,
   _isAnalyzing,
   showTokenUsage,
   tokensUsed,
@@ -838,35 +760,18 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
                   LANGUAGE
                 </h3>
                 <div className="flex items-center gap-2">
-                  <label className="flex items-center gap-2 shrink-0 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={language === "auto"}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setLanguage("auto");
-                          setDetectedLanguage(detectedLanguage);
-                        }
-                      }}
-                      className="w-4 h-4 rounded border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-ring)] cursor-pointer"
-                    />
-                    <span className="text-sm font-semibold text-[var(--color-foreground)]">
-                      Auto-Detect
-                    </span>
-                  </label>
                   <ConfigSelect
-                    label=""
+                    label="Editor language"
                     value={language}
-                    options={languages
-                      .filter((l) => l.value !== "auto")
-                      .map((l) => l.value)}
-                    optionLabels={languages.filter((l) => l.value !== "auto")}
-                    onChange={(v) => {
-                      setLanguage(v);
-                      setDetectedLanguage(v);
-                    }}
-                    disabled={language === "auto"}
+                    options={languages.map((l) => l.value)}
+                    optionLabels={languages}
+                    onChange={setLanguage}
                   />
+                  {language === "auto" && (
+                    <span className="text-sm text-[var(--color-muted-foreground)]">
+                      Detected: {detectedLanguage}
+                    </span>
+                  )}
                 </div>
               </section>
 
@@ -908,35 +813,6 @@ const ConfigSheet: React.FC<ConfigSheetProps> = ({
                     </button>
                   </div>
                 </div>
-              </section>
-
-              {/* Split View Toggle */}
-              <section>
-                <label className="flex items-center justify-between cursor-pointer">
-                  <span className="text-sm font-semibold text-[var(--color-foreground)]">
-                    Split View
-                  </span>
-                  <button
-                    onClick={() => setSplitView(!splitView)}
-                    className={`relative w-12 h-6 rounded-full transition-colors ${
-                      splitView
-                        ? "bg-[var(--color-success)]"
-                        : "bg-[var(--color-muted)]"
-                    }`}
-                    role="switch"
-                    aria-checked={splitView}
-                  >
-                    <motion.span
-                      animate={{ x: splitView ? 24 : 2 }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 30,
-                      }}
-                      className="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow-md"
-                    />
-                  </button>
-                </label>
               </section>
 
               {/* Token Usage */}
@@ -1085,8 +961,12 @@ const AgentPanel: React.FC<AgentPanelProps> = ({
               >
                 <div className="flex gap-2">
                   <input
+                    aria-label="Message the agent swarm"
                     value={bossInput}
                     onChange={(e) => setBossInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (e.nativeEvent.isComposing || e.keyCode === 229)) e.preventDefault();
+                    }}
                     disabled={isBossLoading}
                     placeholder={
                       isBossLoading

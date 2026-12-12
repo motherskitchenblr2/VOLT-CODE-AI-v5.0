@@ -379,11 +379,73 @@ body {
   background: var(--workspace-raised);
   flex-wrap: nowrap !important;
 }
-.editor-canvas textarea {
-  background: var(--workspace-well);
+.editor-input-area {
+  display: flex;
+  flex: 1 0 360px;
+  min-width: 0;
+  min-height: 220px;
+}
+.editor-line-gutter {
+  flex: none;
+  width: 3.5rem;
+  overflow: hidden;
+  border-right: 1px solid var(--cf-border);
+  background: var(--workspace-raised);
+  color: var(--cf-text-muted);
+  text-align: right;
+  user-select: none;
+}
+.editor-line-numbers {
+  padding: 16px 12px 16px 0;
+  font: 14px/22.4px monospace;
+}
+.editor-code-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  padding: 16px;
+  border: 0;
   border-radius: 0;
-  box-shadow: none;
-  min-height: 310px;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  background: var(--workspace-well);
+  color: var(--cf-text-main);
+  font: 14px/22.4px monospace;
+  letter-spacing: 0.3px;
+  tab-size: 2;
+  overscroll-behavior: contain;
+}
+.editor-code-input:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-ring);
+}
+.editor-workbench--focused {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: var(--workspace-well);
+}
+.editor-workbench--focused .editor-intro {
+  display: none;
+}
+.editor-workbench--focused .editor-canvas {
+  flex: 1;
+  min-height: 0;
+}
+.editor-workbench--focused .editor-input-area {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.editor-workbench--focused .editor-code-input {
+  min-height: 0;
+}
+.editor-quick-controls button {
+  min-height: 44px;
 }
 .editor-actions {
   position: static;
@@ -544,13 +606,6 @@ body {
   }
   .editor-canvas {
     min-height: 340px;
-  }
-  .editor-canvas > .flex-1,
-  .editor-canvas > .flex-1 > .flex-1 {
-    min-height: 220px;
-  }
-  .editor-canvas textarea {
-    min-height: 220px;
   }
   .editor-actions {
     align-items: stretch;
