@@ -636,7 +636,6 @@ const App: React.FC = () => {
     }
     const detected = detectLanguage(code, loadedFilePath);
     setDetectedLanguage(detected);
-    if (language === "auto") setLanguage(detected);
     fetchAuditLogs();
     loadCheckpoints();
   }, [loadedFilePath]);
@@ -652,11 +651,8 @@ const App: React.FC = () => {
   };
 
   const handleCodeChange = (newCode: string) => {
-    const cleanedCode = newCode.replace(/<br>/g, "\n");
-    setCode(cleanedCode);
-    const detected = detectLanguage(cleanedCode);
-    setDetectedLanguage(detected);
-    if (language === "auto") setLanguage(detected);
+    setCode(newCode);
+    setDetectedLanguage(detectLanguage(newCode, loadedFilePath));
   };
 
   const analyzeCode = useCallback(async () => {
@@ -1117,9 +1113,8 @@ const App: React.FC = () => {
         setCode(decoded);
         setLoadedFilePath(path);
         setLoadedFileSha(data.sha);
-        const lang = detectLanguage(decoded);
+        const lang = detectLanguage(decoded, path);
         setDetectedLanguage(lang);
-        if (language === "auto") setLanguage(lang);
         addLog(`Successfully loaded file: ${path}`, "success");
         showToast(`Loaded ${path} successfully.`, "success");
       }
