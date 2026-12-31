@@ -17,7 +17,7 @@
     "@tailwindcss/vite": "^4.3.4",
     "@vercel/analytics": "^2.0.1",
     "eventemitter3": "^5.0.4",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.3",
     "highlight.js": "^11.13.0",
     "lucide-react": "^1.96.0",
     "py": "^0.0.0",
